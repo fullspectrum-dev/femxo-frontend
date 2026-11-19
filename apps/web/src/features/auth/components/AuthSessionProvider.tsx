@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { clearOfflineQueues } from "@/lib/offline-storage";
+import { claimOfflineQueues, clearOfflineQueues } from "@/lib/offline-storage";
 import { authApi } from "../services/auth-api";
 import type { AuthUser } from "../types/auth";
 
@@ -23,12 +23,9 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<SessionStatus>("checking");
   const [user, setUser] = useState<AuthUser | null>(null);
 
-  const lastUserId = useRef<string | null>(null);
-
   const apply = useCallback((next: AuthUser | null) => {
-    // Session ended, or someone else signed in: the previous person's offline work must not carry over.
-    if (lastUserId.current && lastUserId.current !== (next?.id ?? null)) clearOfflineQueues();
-    lastUserId.current = next?.id ?? null;
+    // Session ended, or someone else signed in (also after a reload): the previous person's offline work must not carry over.
+    claimOfflineQueues(next?.id ?? null);
     setUser(next);
     setStatus(next ? "signed-in" : "signed-out");
     return next;

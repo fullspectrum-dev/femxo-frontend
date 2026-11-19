@@ -22,13 +22,20 @@ export interface QueuedOrder {
 
 const STORAGE = "fx-field-order-queue";
 const listeners = new Set<() => void>();
-let cache: QueuedOrder[] | null = null;
+// Storage is the truth (a sign-out wipes it from outside this module); the cache only keeps the snapshot stable
+// for useSyncExternalStore while the stored text is unchanged.
+let cache: QueuedOrder[] = [];
+let cacheRaw: string | null = null;
+let storageBlocked = false;
 
 function read(): QueuedOrder[] {
-  if (cache) return cache;
+  if (storageBlocked) return cache;
   try {
     const raw = window.localStorage.getItem(STORAGE);
-    cache = raw ? (JSON.parse(raw) as QueuedOrder[]) : [];
+    if (raw !== cacheRaw) {
+      cache = raw ? (JSON.parse(raw) as QueuedOrder[]) : [];
+      cacheRaw = raw;
+    }
   } catch {
     cache = [];
   }
@@ -37,9 +44,11 @@ function read(): QueuedOrder[] {
 function write(next: QueuedOrder[]) {
   cache = next;
   try {
-    window.localStorage.setItem(STORAGE, JSON.stringify(next));
+    cacheRaw = JSON.stringify(next);
+    window.localStorage.setItem(STORAGE, cacheRaw);
   } catch {
     // Storage blocked: the queue lives until the tab closes.
+    storageBlocked = true;
   }
   listeners.forEach((l) => l());
 }
