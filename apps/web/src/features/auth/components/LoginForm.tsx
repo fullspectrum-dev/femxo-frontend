@@ -13,7 +13,8 @@ import { authApi } from "../services/auth-api";
 import { AuthApiError } from "../services/auth-client";
 import { AuthField } from "./AuthField";
 import { FormAlert, SubmitButton, deadlineIn, formatWait, useCountdown } from "./AuthFormParts";
-import { safeNextPath, useAuthSession } from "./AuthSessionProvider";
+import { safeNextPath } from "@femxo/shared";
+import { useAuthSession } from "./AuthSessionProvider";
 import { PasswordInput } from "./PasswordInput";
 
 type LoginInput = z.input<typeof loginSchema>;

@@ -10,7 +10,7 @@ import { MobileNumber } from "@femxo/shared/contracts";
 import { Button, TextField } from "@femxo/ui";
 import { getAuthApi } from "@/lib/api";
 import { t } from "@/i18n";
-import { safeNextPath } from "../next-path";
+import { safeNextPath } from "@femxo/shared";
 import { useOtpSettings } from "../use-otp-settings";
 import { OtpInput } from "./OtpInput";
 import { useSession } from "./SessionProvider";

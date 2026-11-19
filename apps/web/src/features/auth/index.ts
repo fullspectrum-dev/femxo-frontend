@@ -1,6 +1,6 @@
 export { AccountOverview, AccountView } from "./components/AccountOverview";
 export { AuthField } from "./components/AuthField";
-export { AuthSessionProvider, safeNextPath, useAuthSession } from "./components/AuthSessionProvider";
+export { AuthSessionProvider, useAuthSession } from "./components/AuthSessionProvider";
 export { AuthShell } from "./components/AuthShell";
 export { ChangePasswordForm, ChangePasswordView } from "./components/ChangePasswordForm";
 export { LoginForm } from "./components/LoginForm";
