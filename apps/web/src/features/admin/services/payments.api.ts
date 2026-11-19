@@ -1,6 +1,6 @@
 import { api, idempotencyKey } from "@/lib/api";
-import { istDay, matchesPayment } from "./payments.mappers";
-import type { ApiPayment, ApiReconciliationRun, ApiRefund, PaymentFilter } from "./payments.mappers";
+import type { ApiOrderRefund, ApiPayment, ApiPaymentSummary, ApiReconciliationRun, ApiRefund, PaymentConfig } from "./payments.mappers";
+import { istDay } from "./payments.mappers";
 
 /*
  * Calls to femxo-backend's /payments routes (ADR 0021) that the detail screens and the services share.
@@ -9,7 +9,6 @@ import type { ApiPayment, ApiReconciliationRun, ApiRefund, PaymentFilter } from 
  */
 
 const SCAN_PAGES = 5;
-const PAGE = 100;
 
 export type ApiPage<T> = { items: T[]; nextCursor: string | null };
 
@@ -35,20 +34,22 @@ export async function scan<T extends { createdAt: string }>(
 
 export const isOlder = (item: { createdAt: string }, from: string) => istDay(item.createdAt) < from;
 
-/** Every payment of a period for the summary cards: newest first, at most `maxPages` pages. `capped` is true when older ones were left out. */
-export async function paymentsInPeriod(from?: string, to?: string, maxPages = 10): Promise<{ payments: ApiPayment[]; capped: boolean }> {
-  const filter: PaymentFilter = { from, to };
-  const payments: ApiPayment[] = [];
-  let cursor: string | null = null;
-  for (let page = 0; page < maxPages; page++) {
-    const res: ApiPage<ApiPayment> = await api.get("/payments", { cursor, limit: PAGE });
-    payments.push(...res.items.filter((p) => matchesPayment(p, filter)));
-    const last = res.items.at(-1);
-    if (from && last && isOlder(last, from)) return { payments, capped: false };
-    cursor = res.nextCursor;
-    if (!cursor) return { payments, capped: false };
-  }
-  return { payments, capped: true };
+/** Server-side totals for the cards. Without days the server uses the last 30. */
+export const paymentSummary = (from?: string, to?: string) => api.get<ApiPaymentSummary>("/payments/summary", { from: from || undefined, to: to || undefined });
+
+/** Refund threshold and whether payments are on. Cached for the page; a failure falls back to the server's default. */
+let configCache: Promise<PaymentConfig> | undefined;
+export function paymentConfig(): Promise<PaymentConfig> {
+  configCache ??= api.get<PaymentConfig>("/payments/config").catch((error) => {
+    configCache = undefined;
+    throw error;
+  });
+  return configCache;
+}
+
+/** POST /payments/order-refunds/:id/process. `assignedTo` asks an approver; `retry` puts a failed row back in the queue. */
+export async function processOrderRefund(id: string, body: { assignedTo?: string; retry?: boolean } = {}): Promise<{ orderRefund: ApiOrderRefund; outcome: { status: string; handled: boolean } }> {
+  return api.post(`/payments/order-refunds/${id}/process`, body);
 }
 
 export async function getPayment(id: string): Promise<{ payment: ApiPayment; refunds: ApiRefund[] }> {

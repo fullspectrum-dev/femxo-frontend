@@ -445,6 +445,8 @@
 .fx-field {
   display: grid;
   gap: 6px;
+  /* Side-by-side fields of different heights (one with a helper) keep their inputs on one line. */
+  align-content: start;
 }
 .fx-field-label {
   font-size: 13px;
@@ -480,6 +482,29 @@
 .fx-input[aria-invalid="true"] {
   border-color: var(--fx-error);
   box-shadow: 0 0 0 3px rgba(214, 69, 69, 0.14);
+}
+input[type="file"].fx-input {
+  /* 42px box − 2px border − 10px padding = the 30px button, centred. */
+  padding: 5px 14px 5px 5px;
+  line-height: 30px;
+  color: var(--fx-text-2);
+  cursor: pointer;
+}
+input[type="file"].fx-input::file-selector-button {
+  height: 30px;
+  margin-right: 12px;
+  padding: 0 12px;
+  border: 1px solid var(--fx-border-strong);
+  border-radius: calc(var(--fx-radius-control) - 2px);
+  background: var(--fx-surface);
+  color: var(--fx-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+input[type="file"].fx-input:hover::file-selector-button {
+  border-color: var(--fx-primary);
 }
 select.fx-input {
   appearance: none;

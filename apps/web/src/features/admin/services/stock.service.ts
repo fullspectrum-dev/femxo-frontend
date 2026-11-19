@@ -1,9 +1,13 @@
+import dynamic from "next/dynamic";
 import { api, idempotencyKey } from "@/lib/api";
 import type { RecordRow } from "../data/records";
 import type { CreateSpec } from "../modules/types";
 import { userNames, variantInfo, variantTitle, warehouseNames } from "./lookups";
 import { pageOf } from "./shared";
 import type { LiveService } from "./types";
+
+// Drawer panels and whole-screen views load when shown, not with every module page.
+const StockMove = dynamic(() => import("../modules/extras/StockMove").then((m) => m.StockMove));
 
 /*
  * Stock balances and the stock ledger against femxo-backend (/inventory). The API lists balances
@@ -62,6 +66,11 @@ export function balanceRow(b: ApiBalance, warehouses: Map<string, string>, varia
     batch: b.batchId ? `…${b.batchId.slice(-6)}` : "Not batch-tracked",
     bucket: BUCKET_LABEL[b.bucket],
     qty: b.quantity,
+    // Raw ids for the "Move stock" panel, which acts on exactly this balance.
+    warehouseId: b.warehouseId,
+    variantId: b.variantId,
+    batchId: b.batchId,
+    bucketKey: b.bucket,
     status: b.quantity <= 0 ? "out_of_stock" : b.bucket === "quarantine" ? "expiring" : "healthy",
   };
 }
@@ -87,6 +96,7 @@ export const stockService: LiveService = {
       { label: "Units", key: "qty", format: "count" },
     ],
     recordName: (r) => `${r.product} · ${r.warehouse}`,
+    extra: StockMove,
     note: () => "Quarantined stock is shown as 'Expiring' until the API reports expiry dates. Balances come from the stock ledger.",
   },
   async list({ q, status, cursor, limit }) {
@@ -139,6 +149,7 @@ const MOVEMENT_LABEL: Record<string, string> = {
 export function ledgerRow(e: ApiLedgerEntry, warehouses: Map<string, string>, variants: Awaited<ReturnType<typeof variantInfo>>, people: Map<string, string>): RecordRow {
   return {
     id: e.id,
+    movementId: e.movementId,
     code: `MV-${e.movementId.slice(-6).toUpperCase()}`,
     warehouse: warehouses.get(e.warehouseId) ?? "—",
     product: variantTitle(variants.get(e.variantId)),
@@ -152,20 +163,42 @@ export function ledgerRow(e: ApiLedgerEntry, warehouses: Map<string, string>, va
   };
 }
 
+const MOVE_KINDS = {
+  "Count adjustment": "adjustment",
+  "Goods received (stock in)": "stock-in",
+  "Stock out (first expiry first)": "stock-out",
+} as const;
+type MoveKind = (typeof MOVE_KINDS)[keyof typeof MOVE_KINDS];
+const kindOf = (v: Record<string, unknown>): MoveKind => MOVE_KINDS[String(v.kind) as keyof typeof MOVE_KINDS] ?? "adjustment";
+
 const adjustmentCreate: CreateSpec = {
-  label: "Record adjustment",
-  title: "Record stock adjustment",
-  description: "Corrects a balance to what a count found. It adds a ledger row; the history is kept.",
+  label: "Record movement",
+  title: "Record stock movement",
+  description:
+    "Receive goods, send stock out, or correct a balance to what a count found. Each adds a ledger row; the history is kept. Damage, quarantine, returns and count corrections for batch-tracked products are on the balance itself, in the Stock tab.",
   fields: [
+    { name: "kind", label: "Movement", kind: "select", required: true, options: Object.keys(MOVE_KINDS) },
     { name: "warehouse", label: "Warehouse", kind: "select", required: true, options: [] },
     { name: "variant", label: "Product pack", kind: "select", required: true, options: [] },
-    { name: "quantity", label: "Difference (negative for a shortage)", kind: "number", required: true },
-    { name: "reason", label: "Reason", kind: "textarea", required: true, pattern: { regex: /^[\s\S]{3,200}$/, message: "3 to 200 characters." } },
+    { name: "quantity", label: "Units (for a count adjustment: the difference, negative for a shortage)", kind: "number", required: true },
+    { name: "batchNo", label: "Batch number", kind: "text", uppercase: true, helper: "Goods received only: needed for batch-tracked products." },
+    { name: "expiryDate", label: "Expiry date (YYYY-MM-DD)", kind: "text", helper: "Goods received only: needed for expiry-tracked products.", pattern: { regex: /^\d{4}-\d{2}-\d{2}$/, message: "Write it as 2027-03-31." } },
+    { name: "reference", label: "Reference", kind: "text", helper: "Optional: invoice, GRN or challan number." },
+    { name: "reason", label: "Reason", kind: "textarea", helper: "Needed for a count adjustment (3 to 200 characters).", pattern: { regex: /^[\s\S]{0,200}$/, message: "At most 200 characters." } },
   ],
-  validate: (v) => (Number(v.quantity) === 0 ? { quantity: "A count that found no difference needs no adjustment." } : {}),
+  validate: (v) => {
+    const kind = kindOf(v);
+    const qty = Number(v.quantity);
+    const errors: Record<string, string> = {};
+    if (!Number.isInteger(qty)) errors.quantity = "Whole units only.";
+    else if (kind === "adjustment" && qty === 0) errors.quantity = "A count that found no difference needs no adjustment.";
+    else if (kind !== "adjustment" && qty <= 0) errors.quantity = "Give a positive number of units.";
+    if (kind === "adjustment" && String(v.reason ?? "").trim().length < 3) errors.reason = "Say why the count differs (3 characters or more).";
+    return errors;
+  },
   status: "posted",
   toRow: (v) => v,
-  toast: () => "Adjustment posted to the stock ledger.",
+  toast: (v) => `${v.kind ?? "Movement"} posted to the stock ledger.`,
   prepare: async () => ({
     warehouse: [...(await warehouseNames()).values()],
     variant: [...(await variantChoices()).keys()],
@@ -180,7 +213,7 @@ async function variantChoices(): Promise<Map<string, string>> {
 
 export const adjustmentsService: LiveService = {
   canCreate: true,
-  actions: [],
+  actions: ["reverse"],
   searchPlaceholder: "Filter the ledger on this page…",
   createSpec: adjustmentCreate,
   viewPatch: {
@@ -206,7 +239,18 @@ export const adjustmentsService: LiveService = {
       { label: "When", key: "at", format: "datetime" },
     ],
     recordName: (r) => `${r.code} · ${r.type}`,
-    note: () => "The ledger is append-only. A mistake is fixed with a new adjustment, never an edit.",
+    note: () => "The ledger is append-only. A mistake is fixed by reversing the movement (a new, opposite row), never an edit.",
+    actions: [
+      {
+        key: "reverse",
+        label: "Reverse movement",
+        from: ["posted"],
+        variant: "danger",
+        requires: "stock.adjust",
+        confirm: { kind: "destructive", title: "Reverse this movement", description: "Posts the opposite movement so the balance is as it was before. Both rows stay in the ledger.", confirmLabel: "Reverse", reason: { label: "Why it is being reversed", min: 3 } },
+        toast: (r) => `${r.code} reversed. A new ledger row was posted.`,
+      },
+    ],
     empty: { title: "No stock movements", message: "Receive stock or record an adjustment to start the ledger." },
   },
   async list({ q, cursor, limit }) {
@@ -226,21 +270,35 @@ export const adjustmentsService: LiveService = {
     const warehouseId = [...warehouses].find(([, name]) => name === values.warehouse)?.[0];
     const variantId = variants.get(String(values.variant));
     if (!warehouseId || !variantId) throw new Error("Choose a warehouse and a product pack from the lists.");
-    const res = await api.post<{ movement: { id?: string; movementId?: string } }>(
-      "/inventory/adjustments",
-      { warehouseId, variantId, quantity: Number(values.quantity), reason: String(values.reason).trim() },
-      { "Idempotency-Key": idempotencyKey() }
-    );
+    const kind = kindOf(values);
+    const text = (key: string) => String(values[key] ?? "").trim();
+    const optional = (key: string, value = text(key)) => (value ? { [key]: value } : {});
+    const body = {
+      warehouseId,
+      variantId,
+      quantity: Number(values.quantity),
+      ...optional("reason"),
+      ...optional("reference"),
+      ...(kind === "stock-in" ? { ...optional("batchNo", text("batchNo").toUpperCase()), ...optional("expiryDate") } : {}),
+    };
+    const path = kind === "adjustment" ? "/inventory/adjustments" : `/inventory/${kind}`;
+    const res = await api.post<{ movement: { id?: string; movementId?: string } }>(path, body, { "Idempotency-Key": idempotencyKey() });
+    const label = Object.entries(MOVE_KINDS).find(([, k]) => k === kind)?.[0] ?? "Movement";
     return {
       id: res.movement.id ?? res.movement.movementId ?? idempotencyKey(),
       code: "New",
       warehouse: String(values.warehouse),
       product: String(values.variant),
-      type: "Count adjustment",
-      units: Number(values.quantity),
-      reason: String(values.reason),
+      type: label,
+      units: kind === "stock-out" ? -Number(values.quantity) : Number(values.quantity),
+      reason: text("reason") || null,
       at: new Date().toISOString(),
       status: "posted",
     };
+  },
+  async transition(row, _actionKey, _to, context) {
+    if (!row.movementId) throw new Error("Reload the ledger and try again.");
+    await api.post(`/inventory/movements/${row.movementId}/reverse`, { reason: context?.reason ?? "" }, { "Idempotency-Key": idempotencyKey() });
+    return { ...row, reason: `Reversed: ${context?.reason ?? ""}` };
   },
 };

@@ -1,10 +1,13 @@
+import dynamic from "next/dynamic";
 import { authApi } from "@/features/auth";
 import { api } from "@/lib/api";
-import { ApprovalDetail } from "../modules/extras/ApprovalDetail";
 import type { RecordRow } from "../data/records";
 import { userNames } from "./lookups";
 import { pageOf } from "./shared";
 import type { LiveService } from "./types";
+
+// Drawer panels and whole-screen views load when shown, not with every module page.
+const ApprovalDetail = dynamic(() => import("../modules/extras/ApprovalDetail").then((m) => m.ApprovalDetail));
 
 /*
  * The maker-checker queue (/approvals): every request that needs a second person, inside the

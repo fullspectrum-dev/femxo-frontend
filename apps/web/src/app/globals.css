@@ -553,3 +553,17 @@
     stroke-dashoffset: -14;
   }
 }
+
+/*
+ * No visible scrollbars anywhere (product decision): only the bar is hidden; wheel, touch, keyboard and
+ * scroll-snap behave as before. !important so it also wins over component rules such as the sidebar's .fx-scroll.
+ */
+* {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none;
+}
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}

@@ -36,8 +36,8 @@ function validate(
   crossField: ((values: FormValues) => Partial<Record<string, string>>) | undefined,
   values: FormValues
 ): Partial<Record<string, string>> {
-  // An images field holds files, not text: the picker checks those itself.
-  const shape = Object.fromEntries(fields.filter((field) => field.kind !== "images").map((field) => [field.name, fieldSchema(field)]));
+  // Images and file fields hold files, not text: checked in the form, not here.
+  const shape = Object.fromEntries(fields.filter((field) => field.kind !== "images" && field.kind !== "file").map((field) => [field.name, fieldSchema(field)]));
   const result = z.object(shape).safeParse(values);
   const errors: Partial<Record<string, string>> = {};
   if (!result.success) {
@@ -137,7 +137,11 @@ function FormDialog({
     };
   }, [open, prepare, load, fields]);
 
-  const errors = validate(fields, crossField, values);
+  const fileField = fields.find((field) => field.kind === "file");
+  const errors = {
+    ...validate(fields, crossField, values),
+    ...(fileField?.required && files.length === 0 ? { [fileField.name]: `Choose the ${fileField.label.toLowerCase()} file.` } : {}),
+  };
   const visibleError = (name: string) => (submitted || touched[name] ? errors[name] : undefined);
 
   const close = () => {
@@ -213,6 +217,28 @@ function FormDialog({
             );
           }
           const error = visibleError(field.name);
+          if (field.kind === "file") {
+            return (
+              <FormField key={field.name} label={field.label} required={field.required} helper={field.helper} error={error} className="sm:col-span-2">
+                {({ inputId, describedBy, invalid }) => (
+                  <input
+                    id={inputId}
+                    name={field.name}
+                    type="file"
+                    accept={field.accept}
+                    className="fx-input"
+                    aria-describedby={describedBy}
+                    aria-invalid={invalid || undefined}
+                    aria-required={field.required || undefined}
+                    onChange={(event) => {
+                      setFiles(event.target.files?.[0] ? [event.target.files[0]] : []);
+                      setTouched((current) => ({ ...current, [field.name]: true }));
+                    }}
+                  />
+                )}
+              </FormField>
+            );
+          }
           const common = {
             name: field.name,
             value: values[field.name] ?? "",

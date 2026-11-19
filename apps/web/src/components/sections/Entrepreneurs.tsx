@@ -35,12 +35,22 @@ const OUTLINE: LonLat[] = [
 const LON = [83.2, 88.3] as const;
 const LAT = [24.2, 27.6] as const;
 
-/** Lon/lat onto a board tilted away from the viewer: far rows are narrower. */
-function project([lon, lat]: LonLat) {
+/** Rounds for the markup: 0.1 px is invisible in a 1000-wide viewBox; full floats doubled the page's HTML. */
+const r1 = (n: number) => Math.round(n * 10) / 10;
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
+/** Lon/lat onto a board tilted away from the viewer: far rows are narrower. Unrounded: for maths that seeds the animation. */
+function projectExact([lon, lat]: LonLat) {
   const u = (lon - LON[0]) / (LON[1] - LON[0]);
   const v = (LAT[1] - lat) / (LAT[1] - LAT[0]);
   const scale = 0.78 + 0.32 * v;
   return { x: 520 + (u - 0.5) * 880 * scale - v * 40, y: 70 + v * 420, scale };
+}
+
+/** The same point, rounded for the markup. */
+function project(at: LonLat) {
+  const p = projectExact(at);
+  return { x: r1(p.x), y: r1(p.y), scale: p.scale };
 }
 
 function inside([lon, lat]: LonLat) {
@@ -66,10 +76,28 @@ const DOTS = (() => {
       if (!inside([lon, lat])) continue;
       const { x, y, scale } = project([lon, lat]);
       const n = noise(lon, lat);
-      dots.push({ x, y, r: 2.4 * scale, gold: n > 0.9, delay: -n * 40, duration: 2.4 + noise(lat, lon) * 3 });
+      dots.push({ x, y, r: r2(2.4 * scale), gold: n > 0.9, delay: r2(-n * 40), duration: r2(2.4 + noise(lat, lon) * 3) });
     }
   }
   return dots;
+})();
+
+// The plain dots never overlap (at least 5 px apart), so a path per row draws exactly what ~1 000 <circle>s did, with ~40 DOM
+// nodes instead of a thousand. A row shares one radius (it depends on latitude only), and a zero-length segment with a round cap
+// is a dot as wide as the stroke: `m<dx> 0h0` per dot.
+const PLAIN_ROWS = (() => {
+  const rows = new Map<number, { r: number; xs: number[] }>();
+  for (const d of DOTS) {
+    if (d.gold) continue;
+    const row = rows.get(d.y) ?? { r: d.r, xs: [] };
+    row.xs.push(d.x);
+    rows.set(d.y, row);
+  }
+  return [...rows].map(([y, { r, xs }]) => ({
+    y,
+    width: r2(2 * r),
+    d: xs.map((x, i) => (i === 0 ? `M${x} ${y}h0` : `m${r1(x - xs[i - 1]!)} 0h0`)).join(""),
+  }));
 })();
 
 const corner = (lon: number, lat: number) => project([lon, lat]);
@@ -118,17 +146,19 @@ const CITIES: City[] = [
   { name: "Aurangabad", at: [84.37, 24.75], side: "left" },
 ];
 
-const PATNA = project(PATNA_AT);
+// Cities, Patna and the routes keep exact positions (only ~30 of them): rounding text shifts its anti-aliasing.
+const PATNA = projectExact(PATNA_AT);
 
 // A gentle arc from Patna out to each city, lifted off the board.
 const ROUTES = CITIES.map((city, i) => {
-  const to = project(city.at);
+  const to = projectExact(city.at);
   const dist = Math.hypot(to.x - PATNA.x, to.y - PATNA.y);
   const cx = (PATNA.x + to.x) / 2;
   const cy = (PATNA.y + to.y) / 2 - dist * 0.28;
   return {
     name: city.name,
     d: `M${PATNA.x},${PATNA.y} Q${cx},${cy} ${to.x},${to.y}`,
+    // Not rounded: the packets' timing is what places them along the route.
     duration: 2.6 + noise(i, dist) * 2.4,
     delay: -noise(dist, i) * 4,
   };
@@ -196,9 +226,11 @@ function MapBoard() {
         38 DISTRICTS · {fmt(panchayats)} PANCHAYATS · {fmt(villages)} VILLAGES · {fmt(urbanWards)} WARDS
       </text>
 
-      {DOTS.filter((d) => !d.gold).map((d, i) => (
-        <circle key={`p${i}`} cx={d.x} cy={d.y} r={d.r} fill="#8b5cc7" opacity="0.4" />
-      ))}
+      <g fill="none" stroke="#8b5cc7" strokeLinecap="round" opacity="0.4">
+        {PLAIN_ROWS.map((row) => (
+          <path key={row.y} d={row.d} strokeWidth={row.width} />
+        ))}
+      </g>
 
       {/* Ripples spreading out from Patna across the board */}
       <g className="map-motion" fill="none" stroke="#ffc65c">
@@ -218,8 +250,8 @@ function MapBoard() {
           className="map-twinkle"
           style={{ animationDelay: `${d.delay}s`, animationDuration: `${d.duration}s` } as CSSProperties}
         >
-          <circle cx={d.x} cy={d.y} r={d.r * 3} fill="#ffc65c" opacity="0.18" />
-          <circle cx={d.x} cy={d.y} r={d.r * 1.15} fill="#ffc65c" />
+          <circle cx={d.x} cy={d.y} r={r2(d.r * 3)} fill="#ffc65c" opacity="0.18" />
+          <circle cx={d.x} cy={d.y} r={r2(d.r * 1.15)} fill="#ffc65c" />
         </g>
       ))}
 
@@ -255,7 +287,7 @@ function MapBoard() {
       </g>
 
       {CITIES.map((city, i) => {
-        const { x, y } = project(city.at);
+        const { x, y } = projectExact(city.at);
         const left = city.side === "left";
         return (
           <g key={city.name}>

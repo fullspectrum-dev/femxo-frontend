@@ -17,7 +17,7 @@ import { outcomeMessage } from "@/features/payments/outcome-copy";
 import { useOrderPayment } from "@/features/payments/useOrderPayment";
 import type { OrderPayResult } from "@/features/payments/useOrderPayment";
 import { getOrdersApi } from "@/lib/api";
-import { canPay, describeOrder, paymentLine } from "../status";
+import { canPay, describeOrder, paymentLine, refundStarted } from "../status";
 import { OrderAgainButton } from "./OrderAgainButton";
 import { OrderTimeline } from "./OrderTimeline";
 
@@ -173,6 +173,11 @@ function Order({ id, api }: { id: string; api?: OrdersApi }) {
         </span>
       </header>
       {display.hint ? <p className="-mt-3 text-sm">{display.hint}</p> : null}
+      {refundStarted(timeline) ? (
+        <p className="-mt-3 text-sm" data-testid="refund-note">
+          {refundStarted(timeline)!.amountPaise ? `A refund of ${formatINR(refundStarted(timeline)!.amountPaise!)}` : "A refund"} has been started. It reaches your original payment method once the bank processes it.
+        </p>
+      ) : null}
       {order.cancelReason && order.status === "cancelled" ? <p className="-mt-3 text-sm text-ink-muted">Reason: {order.cancelReason}</p> : null}
 
       {mayPay || payResult ? (
@@ -246,8 +251,15 @@ function Order({ id, api }: { id: string; api?: OrdersApi }) {
             <dl className="grid gap-2">
               <div className="flex justify-between">
                 <dt className="text-ink-muted">Items</dt>
-                <dd>{formatINR(order.subtotalPaise)}</dd>
+                {/* subtotal is after the coupon: show the price before it, then the coupon's saving. */}
+                <dd>{formatINR(order.subtotalPaise + (order.discountPaise ?? 0))}</dd>
               </div>
+              {order.discountPaise ? (
+                <div className="flex justify-between">
+                  <dt className="text-ink-muted">Coupon discount</dt>
+                  <dd className="font-medium text-success">− {formatINR(order.discountPaise)}</dd>
+                </div>
+              ) : null}
               <div className="flex justify-between">
                 <dt className="text-ink-muted">Delivery</dt>
                 <dd>{order.deliveryChargePaise === 0 ? "Free" : formatINR(order.deliveryChargePaise)}</dd>

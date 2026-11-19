@@ -9,7 +9,7 @@ import { api } from "@/lib/api";
 import { describeError } from "../../data/error-messages";
 import type { RecordRow } from "../../data/records";
 import { formatDateTime, formatINRCompact, formatINRExact } from "../../format";
-import { customerBrief, getPayment, newRefundKey, orderNumber, paymentsInPeriod, requestRefund } from "../../services/payments.api";
+import { customerBrief, getPayment, newRefundKey, orderNumber, paymentConfig, paymentSummary, requestRefund } from "../../services/payments.api";
 import type { CustomerBrief } from "../../services/payments.api";
 import { approverOptions, approversFor } from "../../services/approvers";
 import {
@@ -23,7 +23,9 @@ import {
   paymentTimeline,
   refundableLeft,
   rupeesToPaise,
-  summarize,
+  REFUND_APPROVAL_THRESHOLD_PAISE,
+  summaryCards,
+  summaryPeriod,
 } from "../../services/payments.mappers";
 import type { ApiPayment, ApiRefund, PaymentSummary, RefundStatus } from "../../services/payments.mappers";
 import { usePanel } from "../../shell/PanelContext";
@@ -70,15 +72,15 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 
 // ---------- Summary cards ----------
 
-/** Captured, failed, refunded and flagged totals for the chosen days (all loaded payments when no days are chosen). */
+/** Captured, failed, refunded and flagged totals for the chosen days, counted by the server (the last 30 days when none are chosen). */
 export function PaymentSummaryBanner({ from, to }: { from?: string; to?: string }) {
-  const [state, setState] = useState<{ key: string; summary: PaymentSummary | null; capped: boolean; failed: boolean }>({ key: "", summary: null, capped: false, failed: false });
+  const [state, setState] = useState<{ key: string; summary: PaymentSummary | null; period: { from: string; to: string } | null; failed: boolean }>({ key: "", summary: null, period: null, failed: false });
   const key = `${from ?? ""}|${to ?? ""}`;
   useEffect(() => {
     let live = true;
-    paymentsInPeriod(from, to)
-      .then(({ payments, capped }) => live && setState({ key, summary: summarize(payments), capped, failed: false }))
-      .catch(() => live && setState({ key, summary: null, capped: false, failed: true }));
+    paymentSummary(from, to)
+      .then((res) => live && setState({ key, summary: summaryCards(res), period: summaryPeriod(res), failed: false }))
+      .catch(() => live && setState({ key, summary: null, period: null, failed: true }));
     return () => {
       live = false;
     };
@@ -86,7 +88,6 @@ export function PaymentSummaryBanner({ from, to }: { from?: string; to?: string 
 
   const loading = state.key !== key;
   const s = loading ? null : state.summary;
-  const period = from || to ? `${from ?? "the start"} to ${to ?? "today"}` : "all payments loaded";
   const cell = (value: (x: PaymentSummary) => string, context: (x: PaymentSummary) => string) => ({
     value: s ? value(s) : "—",
     context: loading ? "Loading…" : s ? context(s) : "Couldn't load",
@@ -94,7 +95,7 @@ export function PaymentSummaryBanner({ from, to }: { from?: string; to?: string 
   const captured = cell((x) => formatINRCompact(x.capturedPaise), (x) => `${x.capturedCount} payments`);
   const failed = cell((x) => formatINRCompact(x.failedPaise), (x) => `${x.failedCount} payments`);
   const refunded = cell((x) => formatINRCompact(x.refundedPaise), (x) => `${x.refundedCount} payments`);
-  const flagged = cell((x) => String(x.flaggedCount), (x) => `${formatINRCompact(x.flaggedPaise)} to look at`);
+  const flagged = cell((x) => String(x.flaggedCount), (x) => `of ${x.total} payments`);
   return (
     <section aria-label="Payment summary">
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -106,7 +107,9 @@ export function PaymentSummaryBanner({ from, to }: { from?: string; to?: string 
       <p className="mt-2 text-[12px] fx-muted" role={state.failed ? "alert" : undefined}>
         {state.failed
           ? "Couldn't load the totals. The list below still works."
-          : `Period: ${period}. ${state.capped ? "Based on the latest 1,000 payments; older ones are not counted." : "The API has no totals call, so these add up the payments loaded."}`}
+          : state.period
+            ? `Payments started ${state.period.from} to ${state.period.to}${from || to ? "" : " (the last 30 days; pick days above to change it)"}.`
+            : "Loading the period…"}
       </p>
     </section>
   );
@@ -299,17 +302,26 @@ export function RefundDialog({ payment, customer, onClose, onDone }: { payment: 
   const [key, setKey] = useState(newRefundKey);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [threshold, setThreshold] = useState(REFUND_APPROVAL_THRESHOLD_PAISE);
   const [approvers, setApprovers] = useState<{ state: "idle" | "loading" | "ready" | "failed"; items: { value: string; label: string }[] }>({ state: "idle", items: [] });
 
   const amountPaise = mode === "full" ? left : rupeesToPaise(amountText);
   const amountError =
     amountPaise === null ? "Enter an amount in rupees, like 250 or 99.50." : amountPaise < 100 ? "The smallest refund is ₹1." : amountPaise > left ? `At most ${formatINRExact(left)} is left to refund.` : undefined;
-  const approval = amountPaise !== null && (needsRefundApproval(amountPaise) || forceApprover);
+  const approval = amountPaise !== null && (needsRefundApproval(amountPaise, threshold) || forceApprover);
   const reasonOk = reason.trim().length >= 3 && reason.trim().length <= 300;
   const canSend = !busy && !amountError && reasonOk && (!approval || approver !== "");
 
   // Fresh key whenever what is being asked changes: the same key with different details is refused as reused.
   const touch = () => setKey(newRefundKey());
+
+  useEffect(() => {
+    let live = true;
+    paymentConfig().then((config) => live && setThreshold(config.refundApprovalThresholdPaise), () => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!approval || approvers.state !== "idle") return;
@@ -421,7 +433,7 @@ export function RefundDialog({ payment, customer, onClose, onDone }: { payment: 
                   ? "Couldn't load approvers. Close and try again."
                   : approvers.state === "ready" && approvers.items.length === 0
                     ? "No one else can approve refunds here. Ask an admin to give someone the approval.decide permission for this area."
-                    : "Refunds of ₹5,000 or more need a second person. They decide under Approvals; then press Execute refund."
+                    : `Refunds of ${formatINRExact(threshold)} or more need a second person. They decide under Approvals; then press Execute refund.`
             }
           >
             {({ inputId, describedBy }) => (
@@ -445,7 +457,7 @@ export function RefundDialog({ payment, customer, onClose, onDone }: { payment: 
             )}
           </FormField>
         ) : (
-          <p className="text-[12px] fx-muted">Under ₹5,000 it is sent to Razorpay straight away.</p>
+          <p className="text-[12px] fx-muted">Under {formatINRExact(threshold)} it is sent to Razorpay straight away.</p>
         )}
         {error ? (
           <p className="fx-field-error" role="alert">

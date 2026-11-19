@@ -34,5 +34,7 @@ describe("checkout attempt keys", () => {
   it("signs a request by the fields the server compares", () => {
     expect(signatureOf(input)).toBe("a1|online|3|10000");
     expect(signatureOf({ addressId: "a1", paymentMethod: "cod", cartRev: 0 })).toBe("a1|cod|0|");
+    // A coupon is part of the request: applying or removing one takes a new key.
+    expect(signatureOf({ addressId: "a1", paymentMethod: "cod", cartRev: 0, couponCode: "SAVE10" })).toBe("a1|cod|0||SAVE10");
   });
 });

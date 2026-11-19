@@ -31,6 +31,9 @@ export function buildCsp(nonce: string): string {
   // plus the API origin when NEXT_PUBLIC_API_BASE_URL makes the browser call it directly.
   const apiDirect = origin(process.env.NEXT_PUBLIC_API_BASE_URL);
   const imageOrigin = origin(process.env.FEMXO_IMAGE_ORIGIN);
+  // Presigned uploads go from the browser straight to the S3 buckets (product images, KYC documents), so their
+  // origins must be connectable. Space- or comma-separated, e.g. the public and the private bucket in production.
+  const uploadOrigins = (process.env.FEMXO_UPLOAD_ORIGIN ?? "").split(/[\s,]+/).map((v) => origin(v)).filter(Boolean);
   return [
     "default-src 'self'",
     `script-src 'self' ${CSP_STRICT_SCRIPTS ? `'nonce-${nonce}' 'strict-dynamic'` : "'unsafe-inline'"}${isDev ? " 'unsafe-eval'" : ""}`,
@@ -38,7 +41,7 @@ export function buildCsp(nonce: string): string {
     `style-src 'self' 'unsafe-inline'`,
     `img-src 'self' data: blob:${imageOrigin ? ` ${imageOrigin}` : ""}`,
     "font-src 'self'",
-    `connect-src 'self'${apiDirect ? ` ${apiDirect}` : ""}${imageOrigin ? ` ${imageOrigin}` : ""}${isDev ? " ws: wss:" : ""}`,
+    `connect-src 'self'${apiDirect ? ` ${apiDirect}` : ""}${imageOrigin ? ` ${imageOrigin}` : ""}${uploadOrigins.map((o) => ` ${o}`).join("")}${isDev ? " ws: wss:" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

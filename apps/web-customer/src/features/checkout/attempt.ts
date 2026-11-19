@@ -1,8 +1,8 @@
 import { idempotencyKey } from "@femxo/shared";
 import type { CheckoutInput } from "@femxo/shared/api";
 
-/** What the server compares an Idempotency-Key against (address, method, cart revision), plus the total the customer was shown. */
-export const signatureOf = (input: CheckoutInput) => `${input.addressId}|${input.paymentMethod}|${input.cartRev}|${input.expectedTotalPaise ?? ""}`;
+/** What the server compares an Idempotency-Key against (address, method, cart revision, coupon), plus the total the customer was shown. */
+export const signatureOf = (input: CheckoutInput) => `${input.addressId}|${input.paymentMethod}|${input.cartRev}|${input.expectedTotalPaise ?? ""}${input.couponCode ? `|${input.couponCode}` : ""}`;
 
 /**
  * One checkout attempt, one Idempotency-Key. Pressing "Place order" twice, or again after a dropped connection, sends the SAME key and

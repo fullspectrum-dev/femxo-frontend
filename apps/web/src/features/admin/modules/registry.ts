@@ -1,8 +1,20 @@
+import dynamic from "next/dynamic";
 import type { StatusKey, TimelineStep } from "@/components/admin-ui";
 import type { RecordRow } from "../data/records";
 import { formatDate, formatINR } from "../format";
-import { ReconciliationView } from "./extras/ReconciliationView";
+import { orderRefundApprovers } from "../services/approvers";
+import { ORDER_REFUND_NEXT_STEP } from "../services/payments.mappers";
+import type { OrderRefundStatus } from "../services/payments.mappers";
 import type { ActionSpec, ModuleSpec, ViewSpec } from "./types";
+
+// Drawer panels and whole-screen views load when shown, not with every module page.
+const QrScan = dynamic(() => import("./extras/QrScan").then((m) => m.QrScan));
+const CodReportBanner = dynamic(() => import("./extras/ReportExport").then((m) => m.CodReportBanner));
+const OrdersReportBanner = dynamic(() => import("./extras/ReportExport").then((m) => m.OrdersReportBanner));
+const CommissionLookup = dynamic(() => import("./extras/OpsPanels").then((m) => m.CommissionLookup));
+const DataChecks = dynamic(() => import("./extras/OpsPanels").then((m) => m.DataChecks));
+const MyNotifications = dynamic(() => import("./extras/OpsPanels").then((m) => m.MyNotifications));
+const ReconciliationView = dynamic(() => import("./extras/ReconciliationView").then((m) => m.ReconciliationView));
 
 /*
  * Every admin module, described as data: columns, filters, forms, workflow
@@ -223,6 +235,37 @@ const warehousesView: ViewSpec = {
   note: () => "Only a warehouse that holds no stock can be archived.",
   actions: archiveActions("warehouse", "No stock can be received or sent from it until restored."),
   empty: { title: "No warehouses yet", message: "Add a dark store or depot to start holding stock." },
+};
+
+const salesTerritoriesView: ViewSpec = {
+  key: "sales-territories",
+  label: "Sales territories",
+  dataset: "salesTerritories",
+  entity: "sales territory",
+  searchPlaceholder: "Search by name or level",
+  searchKeys: ["path", "level"],
+  columns: [
+    { key: "path", header: "Sales territory", primary: true, sub: "level" },
+    { key: "districts", header: "Districts", format: "count" },
+    { key: "updated", header: "Updated", format: "date", hideOnMobile: true },
+  ],
+  statuses: [],
+  details: [
+    { label: "Level", key: "level" },
+    { label: "Inside", key: "parent" },
+    { label: "Districts", key: "districts", format: "count" },
+    { label: "Updated", key: "updated", format: "date" },
+  ],
+  recordName: (r) => String(r.path),
+  note: () => "Sales territories only group districts for reporting; they don't change who can see or sell what.",
+  actions: [
+    {
+      key: "delete", label: "Delete", from: ["active"], to: "archived", variant: "danger", requires: "territory.manage",
+      confirm: destructive("Delete sales territory", "It is removed for good. One that still has territories inside it can't be deleted.", "Delete"),
+      toast: (r) => `${r.name} deleted.`,
+    },
+  ],
+  empty: { title: "No sales territories yet", message: "Group districts into zones or divisions for sales reporting." },
 };
 
 const returnsView: ViewSpec = {
@@ -658,7 +701,7 @@ export const MODULES: readonly ModuleSpec[] = [
     description: "Everything that needs a second pair of eyes. Decisions are written to the audit log.",
     views: [approvalsView],
   },
-  { key: "dealers", title: "Dealers", description: "District partners: KYC, approval, territory and wallet.", views: [dealersView] },
+  { key: "dealers", title: "Dealers", description: "District partners: KYC, approval, territory and wallet.", views: [dealersView, salesTerritoriesView] },
   { key: "sub-dealers", title: "Sub-Dealers", description: "Village partners under a dealer, with the same KYC checks.", views: [subDealersView] },
   {
     key: "warehouse",
@@ -842,6 +885,20 @@ export const MODULES: readonly ModuleSpec[] = [
         ],
         empty: { title: "No plans", message: "Create a plan customers can subscribe to." },
       },
+      {
+        key: "card-check",
+        label: "Card check",
+        dataset: "primeSubscriptions",
+        entity: "card",
+        searchPlaceholder: "",
+        searchKeys: [],
+        columns: [],
+        statuses: [],
+        details: [],
+        recordName: () => "",
+        empty: { title: "", message: "" },
+        custom: QrScan,
+      },
     ],
   },
   {
@@ -882,6 +939,46 @@ export const MODULES: readonly ModuleSpec[] = [
           { key: "unblock", label: "Unblock", from: ["blocked"], to: "active", variant: "secondary", toast: (r) => `${r.name} unblocked.` },
         ],
         empty: { title: "No customers yet", message: "Customers appear when they sign up in the customer app." },
+      },
+      {
+        key: "coupons",
+        label: "Coupons",
+        dataset: "coupons",
+        entity: "coupon",
+        searchPlaceholder: "Search by code",
+        searchKeys: ["code", "value", "source"],
+        columns: [
+          { key: "code", header: "Code", primary: true, sub: "value" },
+          { key: "validUntil", header: "Valid until", format: "date" },
+          { key: "used", header: "Used" },
+          { key: "audience", header: "Who", hideOnMobile: true },
+          { key: "status", header: "Status", format: "status" },
+        ],
+        statuses: ["draft", "active", "paused", "expired"],
+        details: [
+          { label: "Discount", key: "value" },
+          { label: "Most it takes off", key: "cap", format: "inr" },
+          { label: "Smallest order", key: "minOrder", format: "inr" },
+          { label: "Valid from", key: "validFrom", format: "date" },
+          { label: "Valid until", key: "validUntil", format: "date" },
+          { label: "Used", key: "used" },
+          { label: "Uses per customer", key: "perCustomer", format: "count" },
+          { label: "Who can use it", key: "audience" },
+          { label: "Source", key: "source" },
+          { label: "Created", key: "created", format: "date" },
+        ],
+        recordName: (r) => String(r.code),
+        subtitle: (r) => String(r.value),
+        note: () => "A coupon's terms can't be edited. For a different offer, pause this one and create a new coupon.",
+        actions: [
+          { key: "activate", label: "Activate", from: ["draft", "paused"], to: "active", variant: "primary", requires: "coupon.manage", toast: (r) => `${r.code} is live: customers can use it at checkout.` },
+          {
+            key: "pause", label: "Pause", from: ["active"], to: "paused", variant: "danger", requires: "coupon.manage",
+            confirm: destructive("Pause coupon", "Customers can no longer use it. Orders that already used it keep their discount.", "Pause"),
+            toast: (r) => `${r.code} paused.`,
+          },
+        ],
+        empty: { title: "No coupons yet", message: "Create a coupon, then activate it to let customers use it at checkout." },
       },
     ],
   },
@@ -1122,6 +1219,20 @@ export const MODULES: readonly ModuleSpec[] = [
         empty: { title: "No bank account changes", message: "Requests to add or change a partner's bank account appear here for a second person to approve." },
       },
       commissionView,
+      {
+        key: "plan-lookup",
+        label: "Plan lookup",
+        dataset: "commissionPlans",
+        entity: "plan-lookup",
+        searchPlaceholder: "",
+        searchKeys: [],
+        columns: [],
+        statuses: [],
+        details: [],
+        recordName: () => "",
+        empty: { title: "", message: "" },
+        custom: CommissionLookup,
+      },
     ],
   },
   {
@@ -1194,6 +1305,57 @@ export const MODULES: readonly ModuleSpec[] = [
         pageSize: 20,
       },
       {
+        key: "order-refunds",
+        label: "Order refunds",
+        dataset: "orderRefunds",
+        entity: "order refund",
+        searchPlaceholder: "Filter the order refunds on this page…",
+        searchKeys: ["code", "orderId", "reason"],
+        columns: [
+          { key: "code", header: "Order refund", primary: true, sub: "reason" },
+          { key: "amount", header: "Amount", format: "inr2" },
+          { key: "attempts", header: "Tries", format: "count", hideOnMobile: true },
+          { key: "created", header: "Requested", format: "datetime", hideOnMobile: true },
+          { key: "status", header: "Status", format: "status" },
+        ],
+        statuses: ["requested", "processing", "awaiting_approval", "done", "failed"],
+        details: [
+          { label: "Amount", key: "amount", format: "inr2" },
+          { label: "Why", key: "reason" },
+          { label: "Order ID", key: "orderId" },
+          { label: "Razorpay payment", key: "providerPaymentId" },
+          { label: "Tries", key: "attempts", format: "count" },
+          { label: "Problem", key: "problem" },
+          { label: "Requested", key: "created", format: "datetime" },
+          { label: "Finished", key: "processedAt", format: "datetime" },
+        ],
+        recordName: (r) => `${r.code} · ${r.reason}`,
+        note: (r) => ORDER_REFUND_NEXT_STEP[r.status as OrderRefundStatus] ?? null,
+        actions: [
+          {
+            key: "process", label: "Send now", from: ["requested", "processing", "awaiting_approval"], variant: "gold", requires: "payment.refund",
+            confirm: financial("Send refund to Razorpay", "The money goes back to the customer and can't be recalled. Safe to repeat: nobody is refunded twice.", "Send refund", "amount"),
+            toast: (r) => String(r.toast ?? `${r.code} processed.`),
+          },
+          {
+            key: "approver", label: "Ask an approver", from: ["requested"], variant: "secondary", requires: "payment.refund",
+            confirm: {
+              kind: "financial", title: "Ask an approver", description: "Refunds at or above the threshold need a second person. They decide under Approvals; then press Send now.", confirmLabel: "Ask approver", amountKey: "amount",
+              pick: { label: "Who approves this refund?", options: orderRefundApprovers },
+            },
+            toast: (r) => String(r.toast ?? `${r.code} sent for approval.`),
+          },
+          {
+            key: "retry", label: "Retry", from: ["failed"], variant: "primary", requires: "payment.refund",
+            confirm: financial("Retry order refund", "Puts the refund back in the queue and sends it again. Fix the cause shown first.", "Retry refund", "amount"),
+            toast: (r) => String(r.toast ?? `${r.code} retried.`),
+          },
+        ],
+        dateRange: false,
+        empty: { title: "No order refunds", message: "A paid online order that is cancelled, or a payment that could not be honoured, appears here until its refund is done." },
+        pageSize: 20,
+      },
+      {
         key: "reconciliation",
         label: "Reconciliation",
         dataset: "payments",
@@ -1260,6 +1422,84 @@ export const MODULES: readonly ModuleSpec[] = [
     description: "Reports run in the background and stay downloadable for 7 days.",
     views: [
       {
+        key: "orders-report",
+        label: "Orders report",
+        dataset: "orderReport",
+        entity: "order",
+        searchPlaceholder: "Filter this page by order number",
+        searchKeys: ["orderNumber"],
+        columns: [
+          { key: "orderNumber", header: "Order", primary: true, sub: "owner" },
+          { key: "placedAt", header: "Placed", format: "datetime" },
+          { key: "items", header: "Items", format: "count", hideOnMobile: true },
+          { key: "place", header: "Place", hideOnMobile: true },
+          { key: "status", header: "Status", format: "status" },
+        ],
+        statuses: ["placed", "completed", "cancelled"],
+        details: [
+          { label: "Placed", key: "placedAt", format: "datetime" },
+          { label: "Items", key: "items", format: "count" },
+          { label: "Delivery charge", key: "delivery", format: "inr" },
+          { label: "Seller", key: "owner" },
+          { label: "Place", key: "place" },
+        ],
+        recordName: (r) => String(r.orderNumber),
+        readOnly: true,
+        dateRange: true,
+        banner: OrdersReportBanner,
+        empty: { title: "No orders in these days", message: "Choose other days, or another status." },
+      },
+      {
+        key: "cod-report",
+        label: "COD collections",
+        dataset: "codReport",
+        entity: "payment",
+        searchPlaceholder: "Filter this page by order or reference",
+        searchKeys: ["orderNumber", "reference"],
+        columns: [
+          { key: "orderNumber", header: "Order", primary: true, sub: "method" },
+          { key: "recordedAt", header: "Recorded", format: "datetime" },
+          { key: "amount", header: "Amount", format: "inr" },
+          { key: "reference", header: "Reference", hideOnMobile: true },
+        ],
+        statuses: [],
+        details: [
+          { label: "Method", key: "method" },
+          { label: "Amount", key: "amount", format: "inr" },
+          { label: "Reference", key: "reference" },
+          { label: "Recorded", key: "recordedAt", format: "datetime" },
+          { label: "Place", key: "place" },
+        ],
+        recordName: (r) => `${r.orderNumber} · ${r.method}`,
+        readOnly: true,
+        dateRange: true,
+        choiceFilter: {
+          label: "Method",
+          all: "All methods",
+          options: async () => [
+            { value: "cash", label: "Cash" },
+            { value: "upi", label: "UPI" },
+            { value: "online", label: "Online" },
+          ],
+        },
+        banner: CodReportBanner,
+        empty: { title: "No collections in these days", message: "Cash, UPI and online payments recorded for COD orders appear here." },
+      },
+      {
+        key: "data-checks",
+        label: "Data checks",
+        dataset: "reports",
+        entity: "data-checks",
+        searchPlaceholder: "",
+        searchKeys: [],
+        columns: [],
+        statuses: [],
+        details: [],
+        recordName: () => "",
+        empty: { title: "", message: "" },
+        custom: DataChecks,
+      },
+      {
         key: "reports",
         label: "Reports",
         dataset: "reports",
@@ -1304,6 +1544,20 @@ export const MODULES: readonly ModuleSpec[] = [
     title: "Notifications",
     description: "Outbound SMS and email, with delivery status, and the templates they use.",
     views: [
+      {
+        key: "my-notifications",
+        label: "My notifications",
+        dataset: "templates",
+        entity: "my-notifications",
+        searchPlaceholder: "",
+        searchKeys: [],
+        columns: [],
+        statuses: [],
+        details: [],
+        recordName: () => "",
+        empty: { title: "", message: "" },
+        custom: MyNotifications,
+      },
       {
         key: "deliveries",
         label: "Deliveries",

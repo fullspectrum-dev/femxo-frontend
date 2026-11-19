@@ -16,6 +16,7 @@ import { useOnlinePayment } from "@/features/payments/useOnlinePayment";
 import type { PayResult } from "@/features/payments/useOnlinePayment";
 import { getAuthApi, getOrdersApi, getPrimeApi } from "@/lib/api";
 import { MembershipCard } from "./MembershipCard";
+import { QrCardPanel } from "./QrCardPanel";
 
 const DATE = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
@@ -216,6 +217,7 @@ export function PrimePage({ prime, auth, orders }: { prime?: PrimeApi; auth?: Au
       {active && state?.subscription ? (
         <div className="mb-8 grid gap-2">
           <MembershipCard subscription={state.subscription} name={user?.name ?? ""} />
+          <QrCardPanel prime={primeApi} />
           <p className="text-sm text-ink-muted">Your Prime runs until {DATE.format(new Date(state.subscription.endAt))}. Extending adds the new plan on top of the days you have left.</p>
         </div>
       ) : null}

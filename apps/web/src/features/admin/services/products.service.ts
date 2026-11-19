@@ -1,8 +1,12 @@
+import dynamic from "next/dynamic";
 import { api } from "@/lib/api";
 import type { RecordRow } from "../data/records";
 import type { CreateSpec, EditSpec, FormFieldSpec, FormValues } from "../modules/types";
 import { brandChoices, brandNames, categoryChoices, categoryNames } from "./lookups";
 import { PartialSaveError, type LiveService } from "./types";
+
+// Drawer panels and whole-screen views load when shown, not with every module page.
+const ProductPacks = dynamic(() => import("../modules/extras/ProductPacks").then((m) => m.ProductPacks));
 
 interface ApiVariant {
   id: string;
@@ -118,7 +122,7 @@ async function ensureChoices() {
 }
 
 // ---------------------------------------------------------------- images
-async function sha256Base64(file: File): Promise<string> {
+export async function sha256Base64(file: File): Promise<string> {
   const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", await file.arrayBuffer()));
   return btoa(String.fromCharCode(...hash));
 }
@@ -225,6 +229,7 @@ const editSpec: EditSpec = {
 
 export const productsService: LiveService = {
   actions: ["archive", "restore"],
+  viewPatch: { extra: ProductPacks },
   createSpec,
   editSpec,
   searchPlaceholder: "Filter the products on this page…",

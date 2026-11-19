@@ -1,5 +1,6 @@
 import { authApi } from "@/features/auth";
 import { api } from "@/lib/api";
+import type { RecordRow } from "../data/records";
 
 /* Who can decide an approval request at a place: GET /approvals/approvers (holders of approval.decide whose territories cover the path). */
 
@@ -21,3 +22,10 @@ export async function approversFor(type: string, territoryPath: readonly string[
 
 /** The approver dropdown's options: "Name (email)". */
 export const approverOptions = (list: readonly Approver[]) => list.map((a) => ({ value: a.id, label: `${a.name} (${a.email})` }));
+
+/** Approver choices for an order refund: found at the order's place (GET /orders/:id gives its territory path). */
+export async function orderRefundApprovers(row: RecordRow) {
+  const orderId = typeof row.orderId === "string" ? row.orderId : "";
+  const path = orderId ? (await api.get<{ order: { territoryPath?: string[] } }>(`/orders/${orderId}`)).order.territoryPath ?? [] : [];
+  return approverOptions(await approversFor("payment.refund", path));
+}

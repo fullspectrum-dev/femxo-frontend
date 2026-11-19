@@ -60,10 +60,66 @@ export interface ApiReconciliationRun {
   replayed: number;
 }
 
-/** A refund at or above this needs a second person's approval (the server's default; its own check is the final word). */
+/** The server's default threshold, used until GET /payments/config answers. Its own check is the final word. */
 export const REFUND_APPROVAL_THRESHOLD_PAISE = 5_00_000;
 
-export const needsRefundApproval = (amountPaise: number) => amountPaise >= REFUND_APPROVAL_THRESHOLD_PAISE;
+/** A refund at or above the threshold needs a second person's approval. */
+export const needsRefundApproval = (amountPaise: number, thresholdPaise: number = REFUND_APPROVAL_THRESHOLD_PAISE) => amountPaise >= thresholdPaise;
+
+/** GET /payments/config */
+export interface PaymentConfig {
+  refundApprovalThresholdPaise: number;
+  orderRefundApproverConfigured: boolean;
+  onlineEnabled: boolean;
+  currency: "INR";
+}
+
+export type OrderRefundStatus = "requested" | "processing" | "awaiting_approval" | "done" | "failed";
+
+/** GET /payments/order-refunds: money owed back to a customer for an order. */
+export interface ApiOrderRefund {
+  id: string;
+  orderId: string;
+  providerPaymentId: string;
+  amountPaise: number;
+  reason: string;
+  status: OrderRefundStatus;
+  paymentRefundId: string | null;
+  attempts: number;
+  failureReason: string | null;
+  processedAt: string | null;
+  createdAt: string;
+}
+
+export function orderRefundRow(r: ApiOrderRefund): RecordRow {
+  return {
+    id: r.id,
+    code: `OR-${r.id.slice(-6).toUpperCase()}`,
+    orderId: r.orderId,
+    providerPaymentId: r.providerPaymentId,
+    amount: r.amountPaise,
+    reason: r.reason,
+    attempts: r.attempts,
+    problem: r.failureReason,
+    paymentRefundId: r.paymentRefundId,
+    processedAt: r.processedAt,
+    created: r.createdAt,
+    status: r.status,
+  };
+}
+
+/** What a person should do with an order refund in each state. */
+export const ORDER_REFUND_NEXT_STEP: Record<OrderRefundStatus, string> = {
+  requested: "Queued. The worker sends it on its own; Send now does it at once. At or above the approval threshold it needs an approver first.",
+  processing: "Sent to Razorpay, no answer yet. Send now checks again and never refunds twice.",
+  awaiting_approval: "Waiting for the approver to decide in Approvals. Once approved, press Send now.",
+  done: "Done. The money is on its way back to the customer.",
+  failed: "It failed after the worker's attempts. Fix the cause shown, then Retry.",
+};
+
+/** The one-line result of pressing process, from the API's outcome. */
+export const orderRefundToast = (status: OrderRefundStatus, code: string) =>
+  status === "done" ? `${code} refunded.` : status === "awaiting_approval" ? `${code} is waiting for its approver.` : status === "failed" ? `${code} failed. See the reason.` : `${code} sent to Razorpay. Check back for the result.`;
 
 /** What is still refundable: captured minus everything already asked for (done or on its way). */
 export const refundableLeft = (p: Pick<ApiPayment, "capturedPaise" | "refundReservedPaise">) => Math.max(0, p.capturedPaise - p.refundReservedPaise);
@@ -229,7 +285,14 @@ export function matchesRefund(r: ApiRefund, f: { needle?: string; from?: string;
   return true;
 }
 
-// ---------- Summary cards ----------
+// ---------- Summary cards (GET /payments/summary) ----------
+
+export interface ApiPaymentSummary {
+  from: string;
+  before: string;
+  totals: { count: number; amountPaise: number; capturedPaise: number; refundedPaise: number; flagged: number };
+  byStatus: Record<string, { count: number; amountPaise: number; capturedPaise: number; refundedPaise: number }>;
+}
 
 export interface PaymentSummary {
   capturedPaise: number;
@@ -238,33 +301,30 @@ export interface PaymentSummary {
   failedCount: number;
   refundedPaise: number;
   refundedCount: number;
-  flaggedPaise: number;
   flaggedCount: number;
   total: number;
 }
 
-/** What the four cards add up for the payments given (callers have already narrowed them to the period). */
-export function summarize(payments: readonly ApiPayment[]): PaymentSummary {
-  const out: PaymentSummary = { capturedPaise: 0, capturedCount: 0, failedPaise: 0, failedCount: 0, refundedPaise: 0, refundedCount: 0, flaggedPaise: 0, flaggedCount: 0, total: payments.length };
-  for (const p of payments) {
-    if (p.capturedPaise > 0) {
-      out.capturedPaise += p.capturedPaise;
-      out.capturedCount += 1;
-    }
-    if (p.status === "failed") {
-      out.failedPaise += p.amountPaise;
-      out.failedCount += 1;
-    }
-    if (p.refundedPaise > 0) {
-      out.refundedPaise += p.refundedPaise;
-      out.refundedCount += 1;
-    }
-    if (p.flags.length > 0) {
-      out.flaggedPaise += p.amountPaise;
-      out.flaggedCount += 1;
-    }
-  }
-  return out;
+const PAID_STATUSES = ["captured", "partially_refunded", "refunded"] as const;
+
+/** The four cards from the server's totals: captured = money collected, failed = what was asked and not paid, refunded = money returned. */
+export function summaryCards(api: ApiPaymentSummary): PaymentSummary {
+  const at = (status: string) => api.byStatus[status] ?? { count: 0, amountPaise: 0, capturedPaise: 0, refundedPaise: 0 };
+  return {
+    capturedPaise: api.totals.capturedPaise,
+    capturedCount: PAID_STATUSES.reduce((n, s) => n + at(s).count, 0),
+    failedPaise: at("failed").amountPaise,
+    failedCount: at("failed").count,
+    refundedPaise: api.totals.refundedPaise,
+    refundedCount: ["partially_refunded", "refunded"].reduce((n, s) => n + at(s).count, 0),
+    flaggedCount: api.totals.flagged,
+    total: api.totals.count,
+  };
+}
+
+/** The window the server counted, as India days: "2 Nov to 3 Nov". `before` is the exclusive end. */
+export function summaryPeriod(api: Pick<ApiPaymentSummary, "from" | "before">): { from: string; to: string } {
+  return { from: istDay(api.from), to: istDay(new Date(Date.parse(api.before) - 1).toISOString()) };
 }
 
 // ---------- Timeline ----------

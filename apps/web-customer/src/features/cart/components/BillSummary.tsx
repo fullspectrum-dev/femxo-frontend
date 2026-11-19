@@ -16,9 +16,11 @@ export function billOf(cart: Pick<Cart, "lines" | "subtotal">) {
   return { mrpTotal, discount: Math.max(mrpTotal - cart.subtotal, 0) };
 }
 
-/** The bill the server priced: MRP, the saving, delivery and what is payable. Prices include GST. */
-export function BillSummary({ cart }: { cart: Pick<Cart, "lines" | "subtotal" | "delivery" | "total" | "itemCount"> }) {
+/** The bill the server priced: MRP, the saving, delivery and what is payable. Prices include GST. A coupon the server accepted lowers the total. */
+export function BillSummary({ cart, coupon }: { cart: Pick<Cart, "lines" | "subtotal" | "delivery" | "total" | "itemCount">; coupon?: { code: string; discountPaise: number; totalPaise: number } | null }) {
   const { mrpTotal, discount } = billOf(cart);
+  const total = coupon ? coupon.totalPaise : cart.total;
+  const saving = discount + (coupon?.discountPaise ?? 0);
   return (
     <section aria-labelledby="bill-heading" className="grid gap-3 rounded-card border border-line bg-surface p-4 shadow-card">
       <h2 id="bill-heading" className="text-base font-semibold">
@@ -27,16 +29,17 @@ export function BillSummary({ cart }: { cart: Pick<Cart, "lines" | "subtotal" | 
       <dl className="grid gap-2 text-sm">
         <Row label={`Price (${cart.itemCount} ${cart.itemCount === 1 ? "item" : "items"})`} value={formatINR(mrpTotal)} />
         {discount > 0 ? <Row label="Discount" value={`− ${formatINR(discount)}`} tone="saving" /> : null}
+        {coupon ? <Row label={`Coupon ${coupon.code}`} value={`− ${formatINR(coupon.discountPaise)}`} tone="saving" /> : null}
         <Row label="Delivery" value={cart.delivery === 0 ? "Free" : formatINR(cart.delivery)} tone={cart.delivery === 0 ? "saving" : undefined} />
         <div className="flex justify-between gap-3 border-t border-line pt-3 text-base">
           <dt className="font-bold">Total</dt>
           <dd className="font-bold" data-testid="bill-total">
-            {formatINR(cart.total)}
+            {formatINR(total)}
           </dd>
         </div>
       </dl>
       <p className="text-xs text-ink-muted">Prices include GST.</p>
-      {discount > 0 ? <p className="rounded-control bg-success-soft px-3 py-2 text-sm font-semibold text-success">You save {formatINR(discount)} on this order</p> : null}
+      {saving > 0 ? <p className="rounded-control bg-success-soft px-3 py-2 text-sm font-semibold text-success">You save {formatINR(saving)} on this order</p> : null}
     </section>
   );
 }

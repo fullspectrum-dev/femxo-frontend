@@ -10,8 +10,7 @@ import { packArtUrl } from "../../lib/pack-art";
  * come from GET /store/v1/me/prices. Cart, addresses, checkout, orders, payments, Prime, wishlist and reviews are
  * /store/v1 routes the domain clients call directly. What is still missing on the backend (support tickets, ratings
  * on product cards) answers 503 NOT_AVAILABLE with a plain message, so the UI shows an honest "not available yet".
- * One adapter route is ours: GET /catalog/lookup?variantIds=&productIds= joins ids (cart, orders, wishlist carry ids
- * only) with names, pictures and packs from the cached catalogue.
+ * (Names and pictures for the cart, orders and wishlist come from GET /store/v1/catalog/variants, which the backend serves.)
  *
  * Search, filters and sorting run here over the catalog (cached for a minute), because the public
  * catalog API lists by category or brand only (no `q`, no price filter).
@@ -182,29 +181,12 @@ export function createStoreAdapter(http: ApiAdapter): ApiAdapter {
     return snapshot;
   }
 
-  /** Products and variants for ids, from the cached catalogue; ids the catalogue (up to 1000 products) does not hold are left out. */
-  async function lookup(variantIds: unknown, productIds: unknown) {
-    const split = (value: unknown) => asList(value).flatMap((v) => v.split(",")).map((v) => v.trim()).filter(Boolean).slice(0, 100);
-    const wantedVariants = new Set(split(variantIds));
-    const wantedProducts = new Set(split(productIds));
-    const snap = await current();
-    const byId = brandIndex(snap.brands);
-    const products: ProductSummary[] = [];
-    const variants: Record<string, { productId: string; variant: ProductDetail["variants"][number] }> = {};
-    for (const p of snap.products) {
-      const hits = p.variants.filter((v) => wantedVariants.has(v.id));
-      if (hits.length === 0 && !wantedProducts.has(p.id)) continue;
-      const detail = detailOf(p, snap);
-      products.push(summary(p, byId));
-      for (const v of detail.variants) if (wantedVariants.has(v.id)) variants[v.id] = { productId: p.id, variant: v };
-    }
-    return { products, variants };
-  }
-
   return {
     async send(req: ApiRequest): Promise<ApiResponse> {
       // Customer sign-in, /me and the rest of /store/v1 already speak the backend's own shapes.
       if (req.path === STORE_PREFIX || req.path.startsWith(`${STORE_PREFIX}/`)) return http.send(req);
+      // The company's published pages (contact, about) are real backend routes too.
+      if (req.method === "GET" && req.path.startsWith("/cms/public/")) return http.send(req);
       if (req.method !== "GET") return unavailable("This");
       try {
         return await route(req);
@@ -245,8 +227,6 @@ export function createStoreAdapter(http: ApiAdapter): ApiAdapter {
       const brands = snap.brands.filter((b) => b.name.toLowerCase().includes(needle)).slice(0, 2).map((b) => ({ kind: "brand", label: b.name, href: `/search?brand=${b.id}` }));
       return json([...categories, ...brands, ...products]);
     }
-
-    if (path === "/catalog/lookup") return json(await lookup(q.variantIds, q.productIds));
 
     const detail = /^\/catalog\/products\/([^/]+)(?:\/(related|availability))?$/.exec(path);
     if (detail) {

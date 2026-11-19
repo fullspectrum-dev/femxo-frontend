@@ -213,7 +213,7 @@ describe("createStoreAdapter: prices for a signed-in customer", () => {
   });
 });
 
-describe("createStoreAdapter: stock and lookup", () => {
+describe("createStoreAdapter: stock", () => {
   const withStock = () => {
     const stocked = PRODUCTS.map((p) => ({ ...p, variants: p.variants.map((v) => ({ ...v, inStock: v.id !== "v2", availableQty: v.id === "v1" ? 3 : v.id === "v2" ? 0 : 10 })) }));
     return fakeBackend({}, stocked);
@@ -248,13 +248,94 @@ describe("createStoreAdapter: stock and lookup", () => {
     expect(send.mock.calls.some(([r]) => r.path === "/store/v1/products/basmati-rice")).toBe(true);
   });
 
-  it("looks up products and variants by id, ignoring unknown ids", async () => {
+  it("passes /store/v1 requests (sign-in, /me) to the backend untouched", async () => {
+    const { http, send } = fakeBackend({ "/store/v1/me": { status: 401, body: { error: { code: "UNAUTHENTICATED", message: "Authentication required" } } } });
+    const res = await createStoreAdapter(http).send({ method: "GET", path: "/store/v1/me", accessToken: "t" });
+    expect(res).toMatchObject({ status: 401, body: { error: { code: "UNAUTHENTICATED" } } });
+    expect(send).toHaveBeenCalledWith({ method: "GET", path: "/store/v1/me", accessToken: "t" });
+  });
+
+  it("maps a backend 5xx to 502 INTERNAL and retries on the next request", async () => {
+    const { http, send } = fakeBackend({ "/store/v1/brands": { status: 500, body: null } });
+    const store = createStoreAdapter(http);
+    const res = await get(store, "/catalog/brands");
+    expect(res).toMatchObject({ status: 502, body: { error: { code: "INTERNAL" } } });
+    const before = send.mock.calls.length;
+    await get(store, "/catalog/brands");
+    expect(send.mock.calls.length).toBeGreaterThan(before);
+  });
+
+  it("maps an unknown product slug to 404 NOT_FOUND", async () => {
+    const { http } = fakeBackend();
+    const res = await get(createStoreAdapter(http), "/catalog/products/missing");
+    expect(res).toMatchObject({ status: 404, body: { error: { code: "NOT_FOUND" } } });
+  });
+
+  it("maps a thrown network error to 502", async () => {
+    const http: ApiAdapter = { send: vi.fn(async () => Promise.reject(new Error("offline"))) };
+    const res = await get(createStoreAdapter(http), "/catalog/categories");
+    expect(res.status).toBe(502);
+  });
+});
+
+describe("createStoreAdapter: prices for a signed-in customer", () => {
+  const prices = { v1: { pricePaise: 18_000, regularPricePaise: 20_000, tier: "prime" }, v2: { pricePaise: 5_000, regularPricePaise: 5_000, tier: "prime" } };
+
+  it("overlays /me/prices with the token, as the applied price", async () => {
+    const { http, send } = fakeBackend({ "/store/v1/me/prices": { status: 200, body: { prices } } });
+    const res = await createStoreAdapter(http).send({ method: "GET", path: "/catalog/products/basmati-rice/availability", accessToken: "tok" });
+    expect(res.body).toEqual([
+      { variantId: "v1", stock: 10, price: 20_000, primePrice: 18_000, appliedPrice: 18_000 },
+      { variantId: "v2", stock: 10, price: 5_000, primePrice: 5_000, appliedPrice: 5_000 },
+    ]);
+    const call = send.mock.calls.find(([r]) => r.path === "/store/v1/me/prices")![0];
+    expect(call).toMatchObject({ accessToken: "tok", query: { variantIds: "v1,v2" } });
+  });
+
+  it("shows the public selling price when signed out or when the overlay fails", async () => {
+    const out = fakeBackend();
+    const anon = await createStoreAdapter(out.http).send({ method: "GET", path: "/catalog/products/basmati-rice/availability" });
+    expect((anon.body as { appliedPrice: number }[]).map((v) => v.appliedPrice)).toEqual([20_000, 5_000]);
+    expect(out.send.mock.calls.some(([r]) => r.path === "/store/v1/me/prices")).toBe(false);
+    const failing = fakeBackend({ "/store/v1/me/prices": { status: 401, body: null } });
+    const res = await createStoreAdapter(failing.http).send({ method: "GET", path: "/catalog/products/basmati-rice/availability", accessToken: "old" });
+    expect((res.body as { appliedPrice: number }[]).map((v) => v.appliedPrice)).toEqual([20_000, 5_000]);
+  });
+});
+
+describe("createStoreAdapter: stock", () => {
+  const withStock = () => {
+    const stocked = PRODUCTS.map((p) => ({ ...p, variants: p.variants.map((v) => ({ ...v, inStock: v.id !== "v2", availableQty: v.id === "v1" ? 3 : v.id === "v2" ? 0 : 10 })) }));
+    return fakeBackend({}, stocked);
+  };
+
+  it("uses the backend's availableQty for a variant's stock and says it is known", async () => {
     const { http } = withStock();
-    const res = await get(createStoreAdapter(http), "/catalog/lookup", { variantIds: "v2,v3,nope", productIds: "p1" });
-    const body = res.body as { products: { id: string }[]; variants: Record<string, { productId: string; variant: { label: string } }> };
-    expect(body.products.map((p) => p.id).sort()).toEqual(["p1", "p2"]);
-    expect(Object.keys(body.variants).sort()).toEqual(["v2", "v3"]);
-    expect(body.variants.v2).toMatchObject({ productId: "p1", variant: { label: "1 kg" } });
+    const res = await get(createStoreAdapter(http), "/catalog/products/basmati-rice");
+    const body = res.body as { variants: { id: string; stock: number; stockKnown: boolean }[]; inStock: boolean };
+    expect(body.variants.find((v) => v.id === "v1")).toMatchObject({ stock: 3, stockKnown: true });
+    expect(body.variants.find((v) => v.id === "v2")).toMatchObject({ stock: 0, stockKnown: true });
+    expect(body.inStock).toBe(true);
+  });
+
+  it("falls back to an ordering ceiling with stockKnown false when the backend sends no stock", async () => {
+    const { http } = fakeBackend();
+    const res = await get(createStoreAdapter(http), "/catalog/products/toor-dal");
+    expect((res.body as { variants: { stock: number; stockKnown: boolean }[] }).variants[0]).toMatchObject({ stock: 10, stockKnown: false });
+  });
+
+  it("marks a product out of stock when every variant is", async () => {
+    const out = PRODUCTS.map((p) => ({ ...p, variants: p.variants.map((v) => ({ ...v, inStock: false, availableQty: 0 })) }));
+    const { http } = fakeBackend({}, out);
+    const res = await get(createStoreAdapter(http), "/catalog/products/toor-dal");
+    expect((res.body as { inStock: boolean }).inStock).toBe(false);
+  });
+
+  it("answers live stock for availability from the product's own endpoint", async () => {
+    const { http, send } = withStock();
+    const res = await get(createStoreAdapter(http), "/catalog/products/basmati-rice/availability");
+    expect(res.body).toMatchObject([{ variantId: "v1", stock: 3 }, { variantId: "v2", stock: 0 }]);
+    expect(send.mock.calls.some(([r]) => r.path === "/store/v1/products/basmati-rice")).toBe(true);
   });
 
   it("passes /store/v1 requests (cart, orders, payments) straight to the backend", async () => {

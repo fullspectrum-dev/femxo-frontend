@@ -180,7 +180,10 @@ export const Order = z.object({
   displayStatus: z.string(),
   paymentMethod: PaymentMethod.nullable(),
   paymentStatus: OrderPaymentStatus,
+  /** The lines after any coupon, so subtotal + delivery = total. */
   subtotalPaise: Paise,
+  /** What a coupon took off the lines (0 without one). Absent on an older API. */
+  discountPaise: Paise.optional(),
   deliveryChargePaise: Paise,
   totalPaise: Paise,
   itemCount: z.number().int().nonnegative(),
@@ -236,6 +239,16 @@ export const OrderDetail = z.object({
   timeline: z.array(TimelineEntry),
 });
 export type OrderDetail = z.infer<typeof OrderDetail>;
+
+/** `POST /cart/coupon`: the cart's bill with the coupon applied (a dry run: nothing is used up until checkout). */
+export const CouponPreview = z.object({
+  code: z.string(),
+  discountPaise: Paise,
+  subtotalPaise: Paise,
+  deliveryChargePaise: Paise,
+  totalPaise: Paise,
+});
+export type CouponPreview = z.infer<typeof CouponPreview>;
 
 /** `POST /checkout`: the order, and (online) the Razorpay order to pay. `replayed` is true when the same Idempotency-Key was seen before. */
 export const CheckoutResult = z.object({
@@ -306,6 +319,10 @@ export const PrimeMembership = z.object({
 });
 export type PrimeMembership = z.infer<typeof PrimeMembership>;
 
+/** `GET /me/qr-card`: the Prime member's card for the counter scanner. `payload` is what the QR encodes; a new version kills the old code. */
+export const QrCard = z.object({ cardNo: z.string(), payload: z.string(), version: z.number().int(), validUntil: z.string() });
+export type QrCard = z.infer<typeof QrCard>;
+
 /** `POST /membership/purchase`: the payment intent (open Checkout with providerOrderId and keyId) and the plan being bought. */
 export const PrimePurchase = z.object({
   payment: Payment.extend({ keyId: z.string() }),
@@ -339,6 +356,22 @@ export type ReviewSummary = z.infer<typeof ReviewSummary>;
 
 export const ReviewList = z.object({ summary: ReviewSummary, items: z.array(Review), nextCursor: Cursor });
 export type ReviewList = z.infer<typeof ReviewList>;
+
+/** `GET /products/:id/reviews/eligibility`. */
+export const ReviewEligibility = z.object({ canReview: z.boolean(), reason: z.string().nullable() });
+export type ReviewEligibility = z.infer<typeof ReviewEligibility>;
+
+/** `GET /checkout/config` (public): what checkout will accept, so the screen can warn before the customer submits. */
+export const CheckoutConfig = z.object({
+  /** Largest COD order in paise; 0 means COD is off. */
+  codMaxPaise: z.number().int().nonnegative(),
+  codOpenOrderLimit: z.number().int().nonnegative(),
+  codEnabled: z.boolean(),
+  onlineEnabled: z.boolean(),
+  deliveryChargePaise: z.number().int().nonnegative(),
+  maxOrderPaise: z.number().int().nonnegative(),
+});
+export type CheckoutConfig = z.infer<typeof CheckoutConfig>;
 
 export const ReviewInput = z.object({
   rating: z.number().int().min(1, "Choose a rating").max(5),

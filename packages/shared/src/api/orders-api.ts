@@ -1,7 +1,9 @@
 import { z } from "zod";
 import {
   CancelResult,
+  CheckoutConfig,
   CheckoutResult,
+  CouponPreview,
   OrderDetail,
   OrderPage,
   PayAgainResult,
@@ -28,6 +30,8 @@ export interface CheckoutInput {
   cartRev: number;
   /** The total the customer was shown; a different total today is 409 PRICE_CHANGED. Never used to charge. */
   expectedTotalPaise?: number;
+  /** A coupon the customer applied; the server checks it again and uses it inside the order. */
+  couponCode?: string;
 }
 
 const Timeline = z.object({ items: z.array(TimelineEntry) });
@@ -40,6 +44,10 @@ const Timeline = z.object({ items: z.array(TimelineEntry) });
 export function createOrdersApi(adapter: ApiAdapter) {
   const order = (id: string) => `${STORE_BASE}/orders/${encodeURIComponent(id)}`;
   return {
+    /** Public: COD limits and whether online payment is on. */
+    checkoutConfig: (signal?: AbortSignal) => request(adapter, { method: "GET", path: `${STORE_BASE}/checkout/config`, signal }, CheckoutConfig),
+    /** The bill with a coupon applied to the current cart. 422 COUPON_* when it can't be used. */
+    couponPreview: (code: string) => request(adapter, { method: "POST", path: `${STORE_BASE}/cart/coupon`, body: { code } }, CouponPreview),
     checkout: (input: CheckoutInput, idempotencyKey: string) =>
       request(adapter, { method: "POST", path: `${STORE_BASE}/checkout`, body: input, idempotencyKey }, CheckoutResult),
     list: ({ status, cursor, limit }: OrderQuery = {}, signal?: AbortSignal) =>

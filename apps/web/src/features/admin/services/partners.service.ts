@@ -1,11 +1,16 @@
+import dynamic from "next/dynamic";
 import { api } from "@/lib/api";
 import type { RecordRow } from "../data/records";
-import { DealerHistory, RegistrationModeCard } from "../modules/extras/DealerExtras";
 import type { CreateSpec, EditSpec, ViewSpec } from "../modules/types";
 import { approverOptions, approversFor } from "./approvers";
 import { lastOf, territoryNames } from "./lookups";
 import { dayOf, maskPhone, pageOf, stepsOf } from "./shared";
-import type { LiveService } from "./types";
+import { PartialSaveError, type LiveService } from "./types";
+
+// Drawer panels and whole-screen views load when shown, not with every module page.
+const DealerDetailsExtra = dynamic(() => import("../modules/extras/PartnerKyc").then((m) => m.DealerDetailsExtra));
+const SubDealerDetailsExtra = dynamic(() => import("../modules/extras/PartnerKyc").then((m) => m.SubDealerDetailsExtra));
+const RegistrationModeCard = dynamic(() => import("../modules/extras/DealerExtras").then((m) => m.RegistrationModeCard));
 
 /*
  * Dealers and sub-dealers against femxo-backend (/dealer/dealers, /sub-dealers). Lifecycle: create (draft), submit with an
@@ -13,6 +18,36 @@ import type { LiveService } from "./types";
  */
 
 const MOBILE = { regex: /^(\+?91[\s-]?|0)?[6-9]\d{9}$/, message: "Enter a 10-digit mobile number." };
+
+// KYC on the create forms (same rules as PartnerKyc). The API keeps only a masked PAN and the last four Aadhaar digits.
+const KYC_FIELDS = [
+  { name: "pan", label: "PAN", kind: "text", required: true, uppercase: true, placeholder: "ABCDE1234F", pattern: { regex: /^[A-Za-z]{5}[0-9]{4}[A-Za-z]$/, message: "PAN looks like ABCDE1234F." } },
+  { name: "aadhaar", label: "Aadhaar number", kind: "text", required: true, placeholder: "12-digit number", helper: "Only the last 4 digits are kept.", pattern: { regex: /^[2-9]\d{3}\s?\d{4}\s?\d{4}$/, message: "Enter the 12-digit Aadhaar number." } },
+  { name: "aadhaarCard", label: "Aadhaar card copy", kind: "file", required: true, accept: "image/jpeg,image/png,application/pdf", helper: "JPEG, PNG or PDF, up to 5 MB. Stored privately; every view is logged." },
+  { name: "gstin", label: "GSTIN", kind: "text", required: true, uppercase: true, placeholder: "10ABCDE1234F1Z5", pattern: { regex: /^[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][1-9A-Za-z][Zz][0-9A-Za-z]$/, message: "GSTIN is 15 characters, like 10ABCDE1234F1Z5." } },
+] as const;
+
+/**
+ * Saves the create form's KYC and Aadhaar card right after the record is made. The record already exists, so a failure here closes
+ * the form (PartialSaveError) instead of inviting a second save, and says what to finish from the record's details.
+ */
+async function saveCreateKyc(ownerType: "dealer" | "sub_dealer", row: RecordRow, values: Record<string, unknown>, files: File[]): Promise<RecordRow> {
+  const ownerId = String(row.code);
+  const { saveKyc, uploadAadhaarCard } = await import("../modules/extras/PartnerKyc");
+  const reasonOf = (error: unknown) => (error instanceof Error && error.message ? error.message : "unknown error");
+  try {
+    await saveKyc(ownerType, ownerId, { pan: String(values.pan ?? ""), aadhaar: String(values.aadhaar ?? ""), gstin: String(values.gstin ?? "") });
+  } catch (error) {
+    throw new PartialSaveError(row, `${ownerId} was saved, but its KYC was not (${reasonOf(error)}). Finish KYC from ${ownerId}'s details.`);
+  }
+  if (!files[0]) return row;
+  try {
+    await uploadAadhaarCard(ownerType, ownerId, files[0]);
+  } catch (error) {
+    throw new PartialSaveError(row, `${ownerId} and its KYC were saved, but the Aadhaar card was not (${reasonOf(error)}). Upload it from ${ownerId}'s details.`);
+  }
+  return row;
+}
 
 /** A name needs 3 letters; an ID or a mobile number works at any length. Shorter text is ignored rather than refused. */
 export const usableSearch = (q: string | undefined) => {
@@ -82,6 +117,7 @@ const dealerCreate: CreateSpec = {
     { name: "ownerName", label: "Owner name", kind: "text", required: true },
     { name: "districtId", label: "District", kind: "select", required: true, options: [] },
     { name: "mobile", label: "Mobile number", kind: "tel", required: true, placeholder: "10-digit mobile", pattern: MOBILE },
+    ...KYC_FIELDS,
   ],
   status: "draft",
   toRow: (v) => v,
@@ -121,7 +157,7 @@ const dealerView: Partial<ViewSpec> = {
       : row.status === "approved"
         ? "Approved. A Super Admin gives the final activation."
       : row.status === "draft"
-        ? "A draft can be edited until it is submitted."
+        ? "A draft can be edited until it is submitted. Submitting needs complete KYC: PAN, Aadhaar, GSTIN and the Aadhaar card copy."
         : null,
   actions: [
     {
@@ -151,7 +187,7 @@ const dealerView: Partial<ViewSpec> = {
       toast: (r) => `${r.name} reactivated.`,
     },
   ],
-  extra: DealerHistory,
+  extra: DealerDetailsExtra,
   banner: RegistrationModeCard,
 };
 
@@ -203,7 +239,7 @@ export const dealersService: LiveService = {
     const places = await territoryNames(res.items.map((d) => lastOf(d.territoryPath)));
     return pageOf(res.items.map((d) => dealerRow(d, places)), res.nextCursor);
   },
-  async create(values) {
+  async create(values, files = []) {
     const choices = await districtChoices();
     const districtId = choices.get(String(values.districtId));
     if (!districtId) throw new Error("Choose a district from the list.");
@@ -213,7 +249,7 @@ export const dealersService: LiveService = {
       ownerName: String(values.ownerName).trim(),
       mobile: String(values.mobile).trim(),
     });
-    return dealerRow(res.dealer, await territoryNames([lastOf(res.dealer.territoryPath)]));
+    return saveCreateKyc("dealer", dealerRow(res.dealer, await territoryNames([lastOf(res.dealer.territoryPath)])), values, files);
   },
   async transition(row, actionKey, _to, context) {
     // Every call carries the revision that was read, so a change made meanwhile is a conflict, not an overwrite.
@@ -247,6 +283,7 @@ export interface ApiSubDealer {
   locationType: "village" | "ward";
   territoryPath: string[];
   status: "active" | "inactive";
+  rev: number;
   createdAt: string;
 }
 
@@ -263,6 +300,7 @@ export function subDealerRow(s: ApiSubDealer, places: Map<string, string>): Reco
     district: places.get(district) ?? district,
     phone: maskPhone(s.mobile),
     joined: dayOf(s.createdAt),
+    rev: s.rev,
     status: s.status,
   };
 }
@@ -284,6 +322,7 @@ const subDealerCreate: CreateSpec = {
       pattern: { regex: /^[a-z_]{3,20}:[A-Za-z0-9_-]{1,32}$/, message: "Use the form village:5001 or ward:7001." },
     },
     { name: "mobile", label: "Mobile number", kind: "tel", required: true, placeholder: "10-digit mobile", pattern: MOBILE },
+    ...KYC_FIELDS,
   ],
   status: "active",
   toRow: (v) => v,
@@ -292,7 +331,7 @@ const subDealerCreate: CreateSpec = {
 
 export const subDealersService: LiveService = {
   canCreate: true,
-  actions: [],
+  actions: ["deactivate", "reactivate"],
   searchPlaceholder: "Sub-dealer ID, mobile, or the start of the name (3+ letters)",
   createSpec: subDealerCreate,
   viewPatch: {
@@ -314,21 +353,38 @@ export const subDealersService: LiveService = {
       { label: "Registered", key: "joined", format: "date" },
     ],
     timeline: undefined,
+    extra: SubDealerDetailsExtra,
     note: () => "A sub-dealer's village or ward must lie inside the parent dealer's district.",
-    actions: [],
+    actions: [
+      {
+        key: "deactivate", label: "Deactivate", from: ["active"], to: "inactive", variant: "danger", requires: "subdealer.manage",
+        confirm: { kind: "destructive", title: "Deactivate sub-dealer", description: "They stop taking orders and their location is free for another sub-dealer.", confirmLabel: "Deactivate", reason: { label: "Why", min: 3 } },
+        toast: (r) => `${r.name} deactivated. Written to audit log.`,
+      },
+      {
+        key: "reactivate", label: "Reactivate", from: ["inactive"], to: "active", variant: "secondary", requires: "subdealer.manage",
+        confirm: { kind: "destructive", title: "Reactivate sub-dealer", description: "They can take orders again, if their location is still free.", confirmLabel: "Reactivate", reason: { label: "Why", min: 3 } },
+        toast: (r) => `${r.name} reactivated. Written to audit log.`,
+      },
+    ],
   },
   async list({ q, status, cursor, limit }) {
     const res = await api.get<{ items: ApiSubDealer[]; nextCursor: string | null }>("/sub-dealers", { q: usableSearch(q), status, cursor, limit });
     const places = await territoryNames(res.items.flatMap((s) => [s.locationId, districtOf(s)]));
     return pageOf(res.items.map((s) => subDealerRow(s, places)), res.nextCursor);
   },
-  async create(values) {
+  async create(values, files = []) {
     const res = await api.post<{ subDealer: ApiSubDealer }>("/sub-dealers", {
       dealerId: String(values.dealerId).trim().toUpperCase(),
       name: String(values.name).trim(),
       mobile: String(values.mobile).trim(),
       locationId: String(values.locationId).trim(),
     });
+    const s = res.subDealer;
+    return saveCreateKyc("sub_dealer", subDealerRow(s, await territoryNames([s.locationId, districtOf(s)])), values, files);
+  },
+  async transition(row, actionKey, _to, context) {
+    const res = await api.post<{ subDealer: ApiSubDealer }>(`/sub-dealers/${row.id}/${actionKey === "reactivate" ? "reactivate" : "deactivate"}`, { rev: Number(row.rev), reason: context?.reason ?? "" });
     const s = res.subDealer;
     return subDealerRow(s, await territoryNames([s.locationId, districtOf(s)]));
   },

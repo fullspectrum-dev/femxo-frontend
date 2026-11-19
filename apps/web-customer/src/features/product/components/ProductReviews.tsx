@@ -26,7 +26,7 @@ function Stars({ value }: { value: number }) {
 }
 
 /** Write a review: a star rating, an optional headline and the words. Reviews are checked by our team before they show. */
-function ReviewForm({ productId, productName, products, onDone }: { productId: string; productName: string; products?: ProductsApi; onDone: () => void }) {
+function ReviewForm({ productId, productName, products, onSent, onDone }: { productId: string; productName: string; products?: ProductsApi; onSent: () => void; onDone: () => void }) {
   const apiRef = useRef(products);
   const groupId = useId();
   const [rating, setRating] = useState(0);
@@ -50,6 +50,7 @@ function ReviewForm({ productId, productName, products, onDone }: { productId: s
     try {
       await (apiRef.current ??= getProductsApi()).submitReview(productId, parsed.data);
       setSent(true);
+      onSent();
     } catch (error) {
       setErrors({ form: userMessage(error, "We couldn't send your review. Please try again.") });
     } finally {
@@ -134,6 +135,20 @@ export function ProductReviews({ productId, productName, initial, products }: { 
   const [error, setError] = useState<string>();
   const [writing, setWriting] = useState(false);
   const [loadFailed, setLoadFailed] = useState(initial === null);
+  // Whether this customer may review it (they must have received it, and only once): the button shows only when they may.
+  const [eligibility, setEligibility] = useState<{ canReview: boolean; reason: string | null } | null>(null);
+
+  useEffect(() => {
+    if (status !== "signed-in") return;
+    let cancelled = false;
+    (apiRef.current ??= getProductsApi())
+      .reviewEligibility(productId)
+      .then((answer) => !cancelled && setEligibility(answer))
+      .catch(() => !cancelled && setEligibility(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [productId, status]);
 
   // The page is cached for hours; reviews published since are read fresh.
   useEffect(() => {
@@ -175,22 +190,35 @@ export function ProductReviews({ productId, productName, initial, products }: { 
           Ratings &amp; reviews
         </h2>
         {status === "signed-in" ? (
-          writing ? null : (
-            <Button variant="secondary" size="sm" onClick={() => setWriting(true)}>
-              Write a review
-            </Button>
-          )
-        ) : (
+          eligibility?.canReview ? (
+            writing ? null : (
+              <Button variant="secondary" size="sm" onClick={() => setWriting(true)}>
+                Write a review
+              </Button>
+            )
+          ) : eligibility?.reason === "REVIEW_EXISTS" ? (
+            <p className="text-sm text-ink-muted" data-testid="review-exists">
+              You&apos;ve already reviewed this product.
+            </p>
+          ) : eligibility?.reason === "NOT_A_BUYER" ? (
+            <p className="text-sm text-ink-muted">You can review this once it has been delivered to you.</p>
+          ) : null
+        ) : status === "signed-out" ? (
           <Link href={`/login?next=${encodeURIComponent(`${pathname}#reviews`)}`} className="text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-focus">
             Sign in to review
           </Link>
-        )}
+        ) : null}
       </div>
 
       {writing ? (
         <div className="mb-6 grid max-w-xl gap-2">
-          <ReviewForm productId={productId} productName={productName} products={products} onDone={() => setWriting(false)} />
-          <p className="text-xs text-ink-muted">You can review products you have received.</p>
+          <ReviewForm
+            productId={productId}
+            productName={productName}
+            products={products}
+            onSent={() => setEligibility({ canReview: false, reason: "REVIEW_EXISTS" })}
+            onDone={() => setWriting(false)}
+          />
         </div>
       ) : null}
 

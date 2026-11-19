@@ -38,6 +38,21 @@ export function userMessage(error: unknown, fallback = GENERIC): string {
       return "This mobile number already has an account. Sign in instead.";
     case "TERRITORY_NOT_FOUND":
       return "We don't deliver to that location yet. Please choose another.";
+    case "COUPON_NOT_FOUND":
+      return "We don't know that coupon code. Check it and try again.";
+    case "COUPON_NOT_ACTIVE":
+    case "COUPON_EXHAUSTED":
+      return "That coupon isn't available any more.";
+    case "COUPON_EXPIRED":
+      return "That coupon has expired.";
+    case "COUPON_NOT_YET_VALID":
+      return "That coupon can't be used yet.";
+    case "COUPON_MIN_ORDER":
+      return "Your order is below this coupon's minimum. Add a little more to use it.";
+    case "COUPON_LIMIT_REACHED":
+      return "You've already used this coupon as many times as it allows.";
+    case "COUPON_NOT_APPLICABLE":
+      return "That coupon doesn't apply to the items in your cart.";
     case "CART_CHANGED":
       return "Your cart changed in the meantime. We've refreshed it, so please review it.";
     case "CART_EMPTY":

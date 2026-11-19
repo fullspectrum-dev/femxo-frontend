@@ -34,22 +34,26 @@ function toRow(t: ApiTransfer, names: Map<string, string>, people: Map<string, s
 const warehouses = () => warehouseNames().catch(() => new Map<string, string>());
 const people = () => userNames().catch(() => new Map<string, string>());
 
+/** The panel's status words back to the API's: "approved" is a draft transfer waiting to be sent. */
+const API_STATUS: Record<string, ApiTransfer["status"]> = { approved: "draft", in_transit: "in_transit", received: "received", cancelled: "cancelled" };
+
+/** The transfer list's filters as the API wants them: status, either-end warehouse, ID or reference prefix, and the days created. */
+export function transferQuery(f: { q?: string; status?: string; choice?: string; from?: string; to?: string }) {
+  return { status: f.status ? API_STATUS[f.status] : undefined, warehouseId: f.choice || undefined, q: f.q?.trim() || undefined, from: f.from || undefined, to: f.to || undefined };
+}
+
 export const transfersService: LiveService = {
   actions: ["dispatch", "receive", "cancel"],
-  searchPlaceholder: "Filter the transfers on this page…",
-  async list({ q, status, cursor, limit }) {
-    const res = await api.get<{ transfers: ApiTransfer[]; nextCursor: string | null }>("/inventory/transfers", { cursor, limit });
+  searchPlaceholder: "Transfer ID or reference (starts with)",
+  viewPatch: {
+    dateRange: true,
+    statuses: ["approved", "in_transit", "received", "cancelled"],
+    choiceFilter: { label: "Warehouse", all: "All warehouses", options: async () => [...(await warehouses()).entries()].map(([value, label]) => ({ value, label })) },
+  },
+  async list({ q, status, cursor, limit, choice, from, to }) {
+    const res = await api.get<{ transfers: ApiTransfer[]; nextCursor: string | null }>("/inventory/transfers", { ...transferQuery({ q, status, choice, from, to }), cursor, limit });
     const [names, who] = await Promise.all([warehouses(), people()]);
-    const needle = q?.trim().toLowerCase();
-    // Narrows the loaded page only: this list has no search or status filter yet.
-    const items = res.transfers
-      .map((t) => toRow(t, names, who))
-      .filter(
-        (row) =>
-          (!status || row.status === status) &&
-          (!needle || [row.code, row.from, row.to, row.requestedBy].some((v) => String(v).toLowerCase().includes(needle)))
-      );
-    return { items, nextCursor: res.nextCursor, total: null };
+    return { items: res.transfers.map((t) => toRow(t, names, who)), nextCursor: res.nextCursor, total: null };
   },
   async transition(row, actionKey) {
     const key = { "Idempotency-Key": idempotencyKey() };

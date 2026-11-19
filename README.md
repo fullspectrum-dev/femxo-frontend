@@ -65,10 +65,22 @@ The admin panel's design rules are in `design-system/femxo/pages/admin.md`.
 
 ## Storefront
 
-Reads the public catalog (`/store/v1`: categories, brands, products). Search,
-filters and sorting run in the browser over that catalog. The backend has no
-customer sign-in, cart, checkout, orders, reviews, ratings or stock levels yet,
-so those screens show "not available yet" rather than invented data.
+`apps/web-customer`, talking to the backend's `/store/v1`: catalogue, cart (server-priced, with a revision), addresses with pincode
+serviceability, checkout (COD or online), Razorpay Checkout, orders with a timeline and cancelling, Prime plans, wishlist and reviews.
+The browser calls `/store/v1/*` on its own origin and Next forwards it to `FEMXO_API_ORIGIN`. Razorpay's script is loaded from
+`checkout.razorpay.com` only when a customer pays; the key id comes from the backend with each payment, so no payment key lives here.
+Support tickets have no backend route yet and show "not available yet".
+
+### Signing in locally
+
+Customer sign-in is a mobile OTP. For local work the backend has a fixed code, so no SMS is needed:
+
+1. In the backend's `.env` set `CUSTOMER_OTP_DEV_CODE=123456` (digits, exactly `CUSTOMER_OTP_LENGTH` of them) and restart the API.
+   It is refused in production. See `docs/runbooks/checkout-local-setup.md` in the backend repo, which also covers the checkout warehouse
+   (`pnpm --filter api seed:dev-checkout`) and `INTEGRATIONS_FAKE=true` for the fake payment provider.
+2. Run the storefront (`pnpm dev:shop`, port 3002) with `FEMXO_API_ORIGIN` pointing at the API.
+3. Open `/login`, enter any 10-digit mobile number that starts with 6 to 9, and enter `123456`. The code boxes follow
+   `GET /store/v1/auth/config`, so the number of digits always matches the backend. A new number continues to a name step.
 
 ## Tests
 

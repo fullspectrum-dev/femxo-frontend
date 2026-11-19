@@ -97,7 +97,7 @@ const REPORT_STEPS = ["Queued", "Running", "Ready to download"] as const;
 
 export const reportsService: LiveService = {
   canCreate: true,
-  actions: ["download"],
+  actions: ["download", "refresh"],
   searchPlaceholder: "Filter your reports on this page…",
   createSpec: reportCreate,
   viewPatch: {
@@ -124,7 +124,10 @@ export const reportsService: LiveService = {
         return stepsOf(REPORT_STEPS, at[r.status] ?? 0);
       },
     },
-    actions: [{ key: "download", label: "Download", from: ["completed"], variant: "primary", toast: (r) => `Download of "${r.name}" started (link valid 5 minutes).` }],
+    actions: [
+      { key: "download", label: "Download", from: ["completed"], variant: "primary", toast: (r) => `Download of "${r.name}" started (link valid 5 minutes).` },
+      { key: "refresh", label: "Check progress", from: ["queued", "processing"], variant: "secondary", toast: (r) => `"${r.name}" is ${String(r.status).replace(/_/g, " ")}.` },
+    ],
   },
   async list({ q, status, limit }) {
     const res = await api.get<{ items: ApiReportJob[] }>("/reports/jobs", { limit: Math.max(limit, 20) });
@@ -144,7 +147,8 @@ export const reportsService: LiveService = {
     );
     return reportRow(res.job);
   },
-  async transition(row) {
+  async transition(row, actionKey) {
+    if (actionKey === "refresh") return reportRow((await api.get<{ job: ApiReportJob }>(`/reports/jobs/${row.id}`)).job);
     // The API checks the permission again and answers with a link that works for 5 minutes.
     const res = await api.get<{ url: string }>(`/reports/jobs/${row.id}/download`);
     window.open(res.url, "_blank", "noopener");
@@ -179,7 +183,45 @@ export function templateRow(t: ApiTemplate): RecordRow {
   };
 }
 
+const TEMPLATE_EVENTS = [
+  "order.placed", "order.cancelled", "order.payment_failed", "order.refund_requested", "order.refund_processed", "membership.activated",
+  "delivery.confirmed", "cod.collected", "approval.due", "payout_account.change_requested", "payout_account.changed", "payout_account.change_rejected",
+  "report.ready", "report.failed",
+] as const;
+
+const templateCreate: CreateSpec = {
+  label: "New template version",
+  title: "New template version",
+  description: "Saving makes it the live text for that event, channel and language at once; the previous version is retired. Placeholders are {{name}} and must be the event's own variables.",
+  fields: [
+    { name: "event", label: "Event", kind: "select", required: true, options: TEMPLATE_EVENTS },
+    { name: "channel", label: "Channel", kind: "select", required: true, options: ["sms", "whatsapp", "email", "push"] },
+    { name: "locale", label: "Language", kind: "select", required: true, options: ["en", "hi"] },
+    { name: "subject", label: "Subject", kind: "text", helper: "Email and push only." },
+    { name: "body", label: "Text", kind: "textarea", required: true, pattern: { regex: /^[\s\S]{1,2000}$/, message: "At most 2000 characters." } },
+    { name: "vendorTemplateId", label: "Vendor template ID", kind: "text", helper: "Needed for SMS (DLT) and WhatsApp; the vendor's text must match exactly." },
+  ],
+  validate: (v) => (["sms", "whatsapp"].includes(String(v.channel)) && !String(v.vendorTemplateId ?? "").trim() ? { vendorTemplateId: "SMS and WhatsApp need the vendor's registered template ID." } : {}),
+  status: "active",
+  toRow: (v) => v,
+  toast: (v) => `${v.event} (${v.channel}) template is live.`,
+};
+
 export const templatesService: LiveService = {
+  canCreate: true,
+  createSpec: templateCreate,
+  async create(values) {
+    const text = (key: string) => String(values[key] ?? "").trim();
+    const res = await api.post<{ template: ApiTemplate }>("/notifications/templates", {
+      event: text("event"),
+      channel: text("channel"),
+      locale: text("locale") || "en",
+      body: text("body"),
+      ...(text("subject") ? { subject: text("subject") } : {}),
+      ...(text("vendorTemplateId") ? { vendorTemplateId: text("vendorTemplateId") } : {}),
+    });
+    return templateRow(res.template);
+  },
   actions: [],
   searchPlaceholder: "Filter the templates on this page…",
   viewPatch: {

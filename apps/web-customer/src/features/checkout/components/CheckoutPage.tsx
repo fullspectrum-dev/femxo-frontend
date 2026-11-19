@@ -1,6 +1,6 @@
 "use client";
 
-import { Banknote, Check, CreditCard, MapPin, Plus } from "lucide-react";
+import { Banknote, Check, CreditCard, MapPin, Plus, TicketPercent, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { formatINR, packArtUrl } from "@femxo/shared";
 import { isApiError, userMessage } from "@femxo/shared/api";
 import type { AddressApi, OrdersApi } from "@femxo/shared/api";
-import type { Address, AddressInput, PaymentMethod, PaymentOrder } from "@femxo/shared/contracts";
+import type { Address, AddressInput, CheckoutConfig, CouponPreview, PaymentMethod, PaymentOrder } from "@femxo/shared/contracts";
 import { Button, buttonClasses, cn, EmptyState, ErrorState, Skeleton } from "@femxo/ui";
 import { AddressLines } from "@/features/account/components/AddressBookPage";
 import { AddressForm } from "@/features/addresses/components/AddressForm";
@@ -21,6 +21,7 @@ import { useOrderPayment } from "@/features/payments/useOrderPayment";
 import type { OrderPayResult } from "@/features/payments/useOrderPayment";
 import { getAddressApi, getOrdersApi } from "@/lib/api";
 import { createAttemptKeys } from "../attempt";
+import { paymentOptions } from "../payment-options";
 
 const panel = "grid gap-3 rounded-card border border-line bg-surface p-4 md:p-5";
 const panelTitle = "flex items-center gap-2 font-display text-base font-semibold";
@@ -56,10 +57,48 @@ function Checkout({ ordersApi, addressApi }: { ordersApi?: OrdersApi; addressApi
   const [addressId, setAddressId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [method, setMethod] = useState<PaymentMethod>("online");
+  const [config, setConfig] = useState<CheckoutConfig | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ message: string; cart: boolean } | null>(null);
   const [placed, setPlaced] = useState<Placed | null>(null);
   const [payResult, setPayResult] = useState<OrderPayResult | null>(null);
+  const [coupon, setCoupon] = useState<CouponPreview | null>(null);
+  const [couponText, setCouponText] = useState("");
+  const [couponBusy, setCouponBusy] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
+
+  async function applyCoupon(code: string) {
+    setCouponBusy(true);
+    setCouponError(null);
+    try {
+      setCoupon(await orders().couponPreview(code.trim().toUpperCase()));
+      setCouponText("");
+    } catch (e) {
+      setCoupon(null);
+      setCouponError(userMessage(e));
+    } finally {
+      setCouponBusy(false);
+    }
+  }
+
+  // The cart changed (a quantity, a price): price the coupon again on the new cart, or drop it with the reason.
+  const appliedCode = coupon?.code;
+  const cartRev = cart?.rev;
+  useEffect(() => {
+    if (!appliedCode || cartRev === undefined) return;
+    let live = true;
+    orders()
+      .couponPreview(appliedCode)
+      .then((p) => live && setCoupon(p))
+      .catch((e: unknown) => {
+        if (!live) return;
+        setCoupon(null);
+        setCouponError(userMessage(e));
+      });
+    return () => {
+      live = false;
+    };
+  }, [appliedCode, cartRev, orders]);
 
   const loadBook = useCallback(async () => {
     setBookFailed(false);
@@ -78,6 +117,25 @@ function Checkout({ ordersApi, addressApi }: { ordersApi?: OrdersApi; addressApi
     void loadBook();
   }, [loadBook]);
 
+  // COD limits and whether online payment is on, so they are said before "Place order" rather than after a refusal.
+  useEffect(() => {
+    let cancelled = false;
+    orders()
+      .checkoutConfig()
+      .then((c) => !cancelled && setConfig(c))
+      .catch(() => undefined); // without it nothing is disabled up front; the server's answer still is shown
+    return () => {
+      cancelled = true;
+    };
+  }, [orders]);
+
+  const payable = coupon?.totalPaise ?? cart?.total ?? 0;
+  const options = paymentOptions(config, payable);
+  // Never leave the customer on a method that is off.
+  useEffect(() => {
+    if (options.preferred && !options[method].enabled) setMethod(options.preferred); // eslint-disable-line react-hooks/set-state-in-effect
+  }, [options, method]);
+
   const goToOrder = (orderId: string, extra = "") => router.replace(`/orders/${orderId}?placed=1${extra}`);
 
   /** Pays the order we just placed (or, on retry, asks the server for its payment again). */
@@ -95,7 +153,7 @@ function Checkout({ ordersApi, addressApi }: { ordersApi?: OrdersApi; addressApi
     if (!cart || !addressId || busy) return;
     setBusy(true);
     setError(null);
-    const input = { addressId, paymentMethod: method, cartRev: cart.rev, expectedTotalPaise: cart.total };
+    const input = { addressId, paymentMethod: method, cartRev: cart.rev, expectedTotalPaise: payable, ...(coupon ? { couponCode: coupon.code } : {}) };
     try {
       const result = await orders().checkout(input, attempts.current.keyFor(input));
       attempts.current.reset();
@@ -110,6 +168,7 @@ function Checkout({ ordersApi, addressApi }: { ordersApi?: OrdersApi; addressApi
       const definitive = isApiError(e) && e.status >= 400 && e.status < 500 && e.status !== 429 && e.code !== "CHECKOUT_IN_PROGRESS";
       if (definitive) attempts.current.reset();
       if (isApiError(e, "COD_NOT_AVAILABLE") || isApiError(e, "COD_NOT_ELIGIBLE")) setMethod("online");
+      if (isApiError(e) && e.code.startsWith("COUPON_")) setCoupon(null);
       const cartProblem = isApiError(e) && CART_ERRORS.includes(e.code);
       if (cartProblem) void refresh();
       setError({ message: userMessage(e), cart: cartProblem });
@@ -171,7 +230,7 @@ function Checkout({ ordersApi, addressApi }: { ordersApi?: OrdersApi; addressApi
 
   const blocked = !cart.canCheckout;
   const selected = book?.find((a) => a.id === addressId) ?? null;
-  const ready = !blocked && selected !== null && !busy;
+  const ready = !blocked && selected !== null && !busy && options.preferred !== null && options.tooLarge === null;
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[1fr_24rem]">
@@ -241,28 +300,79 @@ function Checkout({ ordersApi, addressApi }: { ordersApi?: OrdersApi; addressApi
             {(
               [
                 { value: "online", label: "Pay online", hint: "UPI, cards, net banking, wallets", icon: CreditCard },
-                { value: "cod", label: "Cash on delivery", hint: "Pay when it arrives (limits apply)", icon: Banknote },
+                { value: "cod", label: "Cash on delivery", hint: "Pay when it arrives", icon: Banknote },
               ] as const
-            ).map(({ value, label, hint, icon: Icon }) => (
+            ).map(({ value, label, hint: defaultHint, icon: Icon }) => {
+              const option = options[value];
+              const hint = option.note ?? defaultHint;
+              return (
               <label
                 key={value}
                 className={cn(
-                  "flex cursor-pointer items-start gap-3 rounded-control border p-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus",
-                  method === value ? "border-primary bg-primary-soft" : "border-line-input bg-surface"
+                  "flex items-start gap-3 rounded-control border p-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus",
+                  method === value ? "border-primary bg-primary-soft" : "border-line-input bg-surface",
+                  option.enabled ? "cursor-pointer" : "cursor-not-allowed opacity-70"
                 )}
               >
-                <input type="radio" name="method" value={value} className="mt-1 size-4 accent-primary" checked={method === value} onChange={() => setMethod(value)} />
+                <input type="radio" name="method" value={value} disabled={!option.enabled} className="mt-1 size-4 accent-primary" checked={method === value} onChange={() => setMethod(value)} />
                 <span className="grid text-sm">
                   <span className="flex items-center gap-1.5 font-semibold">
                     <Icon size={16} aria-hidden="true" />
                     {label}
                     {method === value ? <Check size={14} className="text-primary" aria-hidden="true" /> : null}
                   </span>
-                  <span className="text-xs text-ink-muted">{hint}</span>
+                  <span className={cn("text-xs", option.enabled ? "text-ink-muted" : "font-medium text-danger")} data-testid={`method-note-${value}`}>
+                    {hint}
+                  </span>
                 </span>
               </label>
-            ))}
+              );
+            })}
           </div>
+          <div role="alert">{options.tooLarge ? <p className="text-sm font-medium text-danger">{options.tooLarge}</p> : null}</div>
+        </section>
+
+        <section aria-labelledby="coupon-heading" className={panel}>
+          <h2 id="coupon-heading" className={panelTitle}>
+            <TicketPercent size={18} aria-hidden="true" />
+            Coupon
+          </h2>
+          {coupon ? (
+            <div className="flex items-center justify-between gap-3 rounded-control border border-success bg-success-soft px-3 py-2.5 text-sm" data-testid="coupon-applied">
+              <span>
+                <strong>{coupon.code}</strong> applied: you save <strong className="tabular-nums">{formatINR(coupon.discountPaise)}</strong>
+              </span>
+              <Button variant="secondary" size="sm" onClick={() => setCoupon(null)} disabled={busy}>
+                <X size={14} aria-hidden="true" />
+                Remove
+              </Button>
+            </div>
+          ) : (
+            <form
+              className="flex gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (couponText.trim()) void applyCoupon(couponText);
+              }}
+            >
+              <label htmlFor="coupon-code" className="sr-only">
+                Coupon code
+              </label>
+              <input
+                id="coupon-code"
+                value={couponText}
+                onChange={(e) => setCouponText(e.target.value.replace(/[^A-Za-z0-9]/g, "").slice(0, 20))}
+                placeholder="Enter coupon code"
+                autoComplete="off"
+                autoCapitalize="characters"
+                className="h-11 min-w-0 flex-1 rounded-control border border-line-input bg-surface px-3 text-sm uppercase outline-none focus-visible:outline-2 focus-visible:outline-focus"
+              />
+              <Button type="submit" variant="secondary" busy={couponBusy} disabled={couponText.trim().length < 4 || busy}>
+                Apply
+              </Button>
+            </form>
+          )}
+          <div role="alert">{couponError ? <p className="text-sm font-medium text-danger">{couponError}</p> : null}</div>
         </section>
 
         <section aria-labelledby="items-heading" className={panel}>
@@ -289,7 +399,7 @@ function Checkout({ ordersApi, addressApi }: { ordersApi?: OrdersApi; addressApi
       </div>
 
       <div className="grid gap-4 lg:sticky lg:top-24">
-        <BillSummary cart={cart} />
+        <BillSummary cart={cart} coupon={coupon} />
         <PaymentProgress phase={phase} />
         <div role="alert" data-testid="checkout-error">
           {error ? (
@@ -304,7 +414,7 @@ function Checkout({ ordersApi, addressApi }: { ordersApi?: OrdersApi; addressApi
           ) : null}
         </div>
         <Button size="lg" block busy={busy} disabled={!ready && !busy} onClick={() => void placeOrder()} className="hidden md:inline-flex">
-          {method === "online" ? `Pay ${formatINR(cart.total)}` : "Place order"}
+          {method === "online" ? `Pay ${formatINR(payable)}` : "Place order"}
         </Button>
         {!selected && book ? <p className="text-center text-sm text-ink-muted">Choose or add a delivery address to continue.</p> : null}
         <p className="text-center text-xs text-ink-muted">By placing your order you agree to our terms. Prices include GST.</p>
@@ -312,7 +422,7 @@ function Checkout({ ordersApi, addressApi }: { ordersApi?: OrdersApi; addressApi
         <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 flex items-center gap-3 border-t border-line bg-surface/95 px-4 py-2.5 backdrop-blur md:hidden">
           <div className="min-w-0 flex-1 leading-tight">
             <p className="text-xs text-ink-muted">To pay</p>
-            <p className="text-lg font-bold tabular-nums">{formatINR(cart.total)}</p>
+            <p className="text-lg font-bold tabular-nums">{formatINR(payable)}</p>
           </div>
           <Button size="lg" busy={busy} disabled={!ready && !busy} onClick={() => void placeOrder()}>
             {method === "online" ? "Pay now" : "Place order"}

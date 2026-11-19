@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canPay, describeOrder, ORDER_FILTERS, paymentLine, timelineText } from "./status";
+import { canPay, describeOrder, ORDER_FILTERS, paymentLine, refundStarted, timelineText } from "./status";
 
 describe("describeOrder", () => {
   it("names every display status the backend sends", () => {
@@ -46,5 +46,17 @@ describe("timelineText", () => {
 describe("ORDER_FILTERS", () => {
   it("uses single statuses the backend accepts", () => {
     expect(ORDER_FILTERS.map((f) => f.status)).toEqual([undefined, "pending_payment", "placed", "completed", "cancelled"]);
+  });
+});
+
+describe("refunds", () => {
+  it("names the amount when the timeline has it", () => {
+    expect(timelineText({ type: "refund_requested", detail: { amountPaise: 50000 } })).toBe("Refund of ₹500 started");
+    expect(timelineText({ type: "refund_requested" })).toBe("Refund started");
+  });
+  it("finds a refund that was started", () => {
+    expect(refundStarted([{ type: "order_placed" }])).toBeNull();
+    expect(refundStarted([{ type: "order_cancelled" }, { type: "refund_requested", detail: { amountPaise: 700 } }])).toEqual({ amountPaise: 700 });
+    expect(refundStarted([{ type: "refund_requested" }])).toEqual({ amountPaise: null });
   });
 });

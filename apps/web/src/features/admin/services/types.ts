@@ -21,6 +21,7 @@ export interface LiveListQuery {
   to?: string;
   minPaise?: number;
   maxPaise?: number;
+  choice?: string;
 }
 
 /** What one dataset can do against the real API. Missing methods mean the panel hides that action. */

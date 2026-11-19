@@ -1,9 +1,12 @@
+import dynamic from "next/dynamic";
 import { api } from "@/lib/api";
 import type { RecordRow } from "../data/records";
-import { UserAccess } from "../modules/extras/UserAccess";
 import type { CreateSpec } from "../modules/types";
 import { territoryNames } from "./lookups";
 import type { LiveService } from "./types";
+
+// Drawer panels and whole-screen views load when shown, not with every module page.
+const UserAccess = dynamic(() => import("../modules/extras/UserAccess").then((m) => m.UserAccess));
 
 interface ApiUser {
   id: string;

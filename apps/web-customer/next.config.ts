@@ -53,7 +53,11 @@ const nextConfig: NextConfig = {
   // The browser asks for /store/v1/... on this site; Next forwards it to femxo-backend.
   async rewrites() {
     const origin = (process.env.FEMXO_API_ORIGIN ?? "http://localhost:3000").replace(/\/$/, "");
-    return [{ source: "/store/v1/:path*", destination: `${origin}/store/v1/:path*` }];
+    return [
+      { source: "/store/v1/:path*", destination: `${origin}/store/v1/:path*` },
+      // The company's published pages (contact, about): public, read-only.
+      { source: "/cms/public/:path*", destination: `${origin}/cms/public/:path*` },
+    ];
   },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];

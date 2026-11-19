@@ -196,3 +196,28 @@ test("sign-in takes the OTP length from the backend", async ({ page }) => {
   await page.getByLabel("Mobile number").fill("9876543210");
   await expect(page.getByLabel("Mobile number")).toHaveValue(/9876543210/);
 });
+
+test("checkout: COD is switched off before submitting when the order is over the cap, and online is chosen", async ({ page, request }) => {
+  await control(request, { config: { codMaxPaise: 10000 } });
+  await toCheckout(page);
+  await expect(page.getByRole("radio", { name: /Cash on delivery/ })).toBeDisabled();
+  await expect(page.getByTestId("method-note-cod")).toContainText("up to ₹100 per order");
+  await expect(page.getByRole("radio", { name: /^Pay online/ })).toBeChecked();
+});
+
+test("checkout: with online payment off, COD is the only choice", async ({ page, request }) => {
+  await control(request, { config: { onlineEnabled: false } });
+  await toCheckout(page);
+  await expect(page.getByRole("radio", { name: /^Pay online/ })).toBeDisabled();
+  await expect(page.getByRole("radio", { name: /Cash on delivery/ })).toBeChecked();
+  await expect(page.getByTestId("method-note-online")).toContainText("isn't available");
+});
+
+test("reviews: the write-a-review button shows only to a customer who may review", async ({ page, request }) => {
+  await page.goto("/p/basmati-rice");
+  await expect(page.getByText("You can review this once it has been delivered to you.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Write a review" })).toBeHidden();
+  await control(request, { canReview: { canReview: true, reason: null } });
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Write a review" })).toBeVisible();
+});

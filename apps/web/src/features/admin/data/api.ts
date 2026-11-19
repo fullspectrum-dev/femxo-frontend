@@ -13,8 +13,11 @@ import { transfersService } from "../services/transfers.service";
 import type { LiveService } from "../services/types";
 import { usersService } from "../services/users.service";
 import { approvalsService } from "../services/approvals.service";
-import { paymentsService, refundsService } from "../services/payments.service";
+import { orderRefundsService, paymentsService, refundsService } from "../services/payments.service";
 import { reviewsService } from "../services/reviews.service";
+import { couponsService } from "../services/coupons.service";
+import { salesTerritoriesService } from "../services/sales-territories.service";
+import { codReportService, orderReportService } from "../services/direct-reports.service";
 import { codTasksService, returnsService, routesService } from "../services/logistics.service";
 import { brandsService, categoriesService, commissionService, warehousesService } from "../services/setup.service";
 import { ApiRefusal } from "./errors";
@@ -66,7 +69,12 @@ const SERVICES: Partial<Record<DatasetKey, LiveService>> = {
   categories: categoriesService,
   payments: paymentsService,
   refunds: refundsService,
+  orderRefunds: orderRefundsService,
   reviews: reviewsService,
+  coupons: couponsService,
+  salesTerritories: salesTerritoriesService,
+  orderReport: orderReportService,
+  codReport: codReportService,
 };
 
 /** Whether the view has a backend route. */
@@ -121,7 +129,7 @@ export async function listRecords(dataset: DatasetKey, query: ListQuery): Promis
   const service = SERVICES[dataset];
   if (!service) throw new Error(`${dataset} has no backend yet`);
   try {
-    return await service.list({ q: query.q, status: query.status, cursor: query.cursor, limit: query.limit, flags: query.flags, from: query.from, to: query.to, minPaise: query.minPaise, maxPaise: query.maxPaise });
+    return await service.list({ q: query.q, status: query.status, cursor: query.cursor, limit: query.limit, flags: query.flags, from: query.from, to: query.to, minPaise: query.minPaise, maxPaise: query.maxPaise, choice: query.choice });
   } catch (error) {
     return translate(error);
   }

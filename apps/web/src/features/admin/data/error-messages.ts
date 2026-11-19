@@ -50,6 +50,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
   REFUND_EXCEEDS_PAYMENT: "That is more than what is left to refund on this payment. Check the amount.",
   NOT_REFUNDABLE: "Only a captured payment can be refunded.",
   REFUND_REFUSED: "The payment provider refused this refund. Nothing was refunded.",
+  ORDER_REFUND_NOT_FOUND: "This order refund was not found, or it is outside your territories.",
   REFUND_NOT_FOUND: "This refund was not found.",
   REFUND_CLOSED: "This refund is already finished or closed.",
   APPROVAL_PENDING: "The approver has not decided yet. Execute the refund once it is approved.",

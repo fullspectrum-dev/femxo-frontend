@@ -1,3 +1,4 @@
+import { formatINR } from "@femxo/shared";
 import type { Order, TimelineEntry } from "@femxo/shared/contracts";
 import type { BadgeTone } from "@femxo/ui";
 
@@ -62,8 +63,10 @@ export function timelineText(entry: Pick<TimelineEntry, "type" | "detail">): str
       const reason = entry.detail && typeof entry.detail.reason === "string" ? entry.detail.reason : null;
       return reason ? `Order cancelled: ${reason === "OUT_OF_STOCK_AFTER_PAYMENT" ? "an item ran out of stock after you paid" : reason}` : "Order cancelled";
     }
-    case "refund_requested":
-      return "Refund started";
+    case "refund_requested": {
+      const amount = entry.detail && typeof entry.detail.amountPaise === "number" ? entry.detail.amountPaise : null;
+      return amount ? `Refund of ${formatINR(amount)} started` : "Refund started";
+    }
     case "late_payment_recovered":
       return "Late payment received, order restored";
     default:
@@ -74,3 +77,10 @@ export function timelineText(entry: Pick<TimelineEntry, "type" | "detail">): str
 /** Whether the order can still be paid for (the server also refuses an expired one with PAYMENT_WINDOW_LAPSED). */
 export const canPay = (order: Pick<Order, "status" | "paymentMethod" | "displayStatus">) =>
   order.status === "pending_payment" && order.paymentMethod === "online" && order.displayStatus === "awaiting_payment";
+
+/** The refund the timeline shows, if one was started (a cancelled paid order, a duplicate payment): its amount in paise, or null for none / unknown. */
+export function refundStarted(timeline: readonly Pick<TimelineEntry, "type" | "detail">[]): { amountPaise: number | null } | null {
+  const entry = timeline.find((t) => t.type === "refund_requested");
+  if (!entry) return null;
+  return { amountPaise: entry.detail && typeof entry.detail.amountPaise === "number" ? entry.detail.amountPaise : null };
+}

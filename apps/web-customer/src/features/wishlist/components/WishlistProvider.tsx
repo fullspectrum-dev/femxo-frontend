@@ -13,16 +13,22 @@ import { getProductsApi, getWishlistApi } from "@/lib/api";
 /** The product a guest tapped the heart on, kept across the sign-in page so it can be saved afterwards. */
 export const PENDING_WISH_KEY = "femxo.pendingWish";
 
-const read = () => {
+interface Wish {
+  productId: string;
+  variantId: string | null;
+}
+const read = (): Wish | null => {
   try {
-    return sessionStorage.getItem(PENDING_WISH_KEY);
+    const raw = sessionStorage.getItem(PENDING_WISH_KEY);
+    const parsed = raw ? (JSON.parse(raw) as Partial<Wish>) : null;
+    return parsed && typeof parsed.productId === "string" ? { productId: parsed.productId, variantId: parsed.variantId ?? null } : null;
   } catch {
     return null;
   }
 };
-const write = (productId: string | null) => {
+const write = (wish: Wish | null) => {
   try {
-    if (productId) sessionStorage.setItem(PENDING_WISH_KEY, productId);
+    if (wish) sessionStorage.setItem(PENDING_WISH_KEY, JSON.stringify(wish));
     else sessionStorage.removeItem(PENDING_WISH_KEY);
   } catch {
     // Private mode: the heart just won't be remembered across sign-in.
@@ -80,7 +86,7 @@ export function WishlistProvider({ api, children }: { api?: WishlistApi; childre
         if (pending) {
           write(null);
           try {
-            entries = await client().replace([...entries.map((e) => ({ productId: e.productId, variantId: e.variantId })), { productId: pending }]);
+            entries = await client().replace([...entries.map((e) => ({ productId: e.productId, variantId: e.variantId })), { productId: pending.productId, variantId: pending.variantId }]);
             toast("Saved to your wishlist");
           } catch {
             // The wanted product can't be saved right now; the list itself is still good.
@@ -100,14 +106,15 @@ export function WishlistProvider({ api, children }: { api?: WishlistApi; childre
   const entries = useMemo(() => mine?.entries ?? [], [mine]);
   const ids = useMemo(() => new Set(entries.map((e) => e.productId)), [entries]);
 
-  // Products we have ids for but no details yet.
-  const missing = entries.map((e) => e.productId).filter((id) => !products[id]);
+  // Products we have a variant id for but no details yet (the backend looks products up by variant). An entry saved without a
+  // variant can't be shown here, but it still counts for the heart.
+  const missing = entries.flatMap((e) => (e.variantId && !products[e.productId] ? [e.variantId] : []));
   const missingKey = [...new Set(missing)].join(",");
   useEffect(() => {
     if (!missingKey) return;
     let cancelled = false;
     getProductsApi()
-      .lookup({ productIds: missingKey.split(",") })
+      .lookup({ variantIds: missingKey.split(",") })
       .then((found) => !cancelled && setProducts((current) => ({ ...current, ...Object.fromEntries(found.products.map((p) => [p.id, p])) })))
       .catch(() => undefined); // the hearts still work; the page just lists what it can
     return () => {
@@ -120,7 +127,7 @@ export function WishlistProvider({ api, children }: { api?: WishlistApi; childre
   const toggle = useCallback<WishlistValue["toggle"]>(
     async (product) => {
       if (!ownerId) {
-        write(product.id);
+        write({ productId: product.id, variantId: product.variantId ?? null });
         // Read at the moment of the tap: this provider wraps every page, so it can't subscribe to the path while pages render.
         router.push(`/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
         return;
@@ -131,13 +138,13 @@ export function WishlistProvider({ api, children }: { api?: WishlistApi; childre
       if (!saved && product.slug) setProducts((current) => ({ ...current, [product.id]: product as ProductSummary }));
       setLoaded({
         owner: ownerId,
-        entries: saved ? before.filter((e) => e.productId !== product.id) : [...before, { productId: product.id, variantId: null, addedAt: new Date().toISOString() }],
+        entries: saved ? before.filter((e) => e.productId !== product.id) : [...before, { productId: product.id, variantId: product.variantId ?? null, addedAt: new Date().toISOString() }],
         failed: false,
       });
       try {
         const list = saved
           ? await client().remove(product.id)
-          : await client().replace([...before.map((e) => ({ productId: e.productId, variantId: e.variantId })), { productId: product.id }]);
+          : await client().replace([...before.map((e) => ({ productId: e.productId, variantId: e.variantId })), { productId: product.id, variantId: product.variantId ?? null }]);
         if (call === latest.current) setLoaded({ owner: ownerId, entries: list, failed: false });
       } catch (error) {
         if (call === latest.current) setLoaded({ owner: ownerId, entries: before, failed: false });

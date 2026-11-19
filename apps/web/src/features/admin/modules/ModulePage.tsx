@@ -143,6 +143,8 @@ function ViewPanel({
   const [query, setQuery] = useState<Query>({ q: "", status: "", sort: undefined });
   const [flags, setFlags] = useState<string[]>([]);
   const [range, setRange] = useState<{ from: string; to: string }>({ from: "", to: "" });
+  const [choice, setChoice] = useState("");
+  const [choices, setChoices] = useState<readonly { value: string; label: string }[]>([]);
   const [amounts, setAmounts] = useState<{ min: string; max: string }>({ min: "", max: "" });
   // Cursor stack: the last entry is the current page; popping goes back.
   const [cursors, setCursors] = useState<(string | null)[]>([null]);
@@ -153,8 +155,18 @@ function ViewPanel({
   const [pending, setPending] = useState<{ action: ActionSpec; row: RecordRow } | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const loadChoices = view.choiceFilter?.options;
+  useEffect(() => {
+    if (!loadChoices) return;
+    let live = true;
+    loadChoices().then((items) => live && setChoices(items), () => undefined);
+    return () => {
+      live = false;
+    };
+  }, [loadChoices]);
+
   const cursor = cursors.at(-1) ?? null;
-  const requestKey = JSON.stringify([view.dataset, query, cursor, reload, flags, range, amounts]);
+  const requestKey = JSON.stringify([view.dataset, query, cursor, reload, flags, range, amounts, choice]);
   const loading = result.key !== requestKey;
   const reversed = Boolean(range.from && range.to && range.from > range.to);
   const minPaise = rupeesToPaise(amounts.min);
@@ -174,7 +186,7 @@ function ViewPanel({
     let active = true;
     listRecords(
       view.dataset,
-      { q: query.q, status: query.status || undefined, cursor, limit: pageSize, flags, from: reversed ? undefined : range.from || undefined, to: reversed ? undefined : range.to || undefined, minPaise: minPaise ?? undefined, maxPaise: maxPaise ?? undefined }
+      { q: query.q, status: query.status || undefined, cursor, limit: pageSize, flags, from: reversed ? undefined : range.from || undefined, to: reversed ? undefined : range.to || undefined, minPaise: minPaise ?? undefined, maxPaise: maxPaise ?? undefined, choice: choice || undefined }
     )
       .then((page) => {
         if (!active) return;
@@ -186,7 +198,7 @@ function ViewPanel({
     return () => {
       active = false;
     };
-  }, [requestKey, view, query, cursor, pageSize, flags, range, reversed, minPaise, maxPaise]);
+  }, [requestKey, view, query, cursor, pageSize, flags, range, reversed, minPaise, maxPaise, choice]);
 
   const columns = useMemo<Column<RecordRow>[]>(
     () =>
@@ -220,7 +232,7 @@ function ViewPanel({
 
   const page = result.page;
   const from = (cursors.length - 1) * pageSize + 1;
-  const isFiltered = Boolean(query.q || query.status || flags.length || range.from || range.to || amounts.min || amounts.max);
+  const isFiltered = Boolean(query.q || query.status || flags.length || range.from || range.to || amounts.min || amounts.max || choice);
   const rangeInvalid = reversed;
   const Banner = view.banner;
 
@@ -274,8 +286,29 @@ function ViewPanel({
         }}
         onView={setSelected}
         toolbarExtra={
-          view.dateRange || view.amountRange ? (
+          view.dateRange || view.amountRange || view.choiceFilter ? (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              {view.choiceFilter ? (
+                <label className="flex items-center gap-1.5 text-[12px] fx-muted">
+                  {view.choiceFilter.label}
+                  <select
+                    className="fx-input"
+                    aria-label={view.choiceFilter.label}
+                    value={choice}
+                    onChange={(e) => {
+                      setChoice(e.target.value);
+                      setCursors([null]);
+                    }}
+                  >
+                    <option value="">{view.choiceFilter.all}</option>
+                    {choices.map((item) => (
+                      <option key={item.value} value={item.value}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
               {view.dateRange ? (
                 <DateRange
                   value={range}

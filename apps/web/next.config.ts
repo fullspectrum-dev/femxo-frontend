@@ -18,6 +18,7 @@ const API_PREFIXES = [
   "auth", "access", "territories", "sales-territories", "users", "inventory", "catalog", "cms",
   "approvals", "dealer", "sub-dealers", "customers", "orders", "billing", "finance", "wallets", "ledger",
   "membership", "reports", "notifications", "dashboard", "delivery", "cod", "commission", "settlement", "sync",
+  "payments", "reviews", "coupons",
 ];
 
 // Account types used to have their own sign-in pages; there is one now.

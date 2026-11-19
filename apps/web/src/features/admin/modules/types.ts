@@ -27,7 +27,7 @@ export interface DetailSpec {
 export interface FormFieldSpec {
   name: string;
   label: string;
-  kind: "text" | "email" | "tel" | "password" | "number" | "money" | "select" | "textarea" | "images";
+  kind: "text" | "email" | "tel" | "password" | "number" | "money" | "select" | "textarea" | "images" | "file";
   required?: boolean;
   placeholder?: string;
   helper?: string;
@@ -35,6 +35,8 @@ export interface FormFieldSpec {
   pattern?: { regex: RegExp; message: string };
   /** For number and money fields (money in rupees). */
   min?: number;
+  /** `file` fields: the accepted MIME types, e.g. "image/jpeg,application/pdf". One file; it reaches `create` in `files`. */
+  accept?: string;
   /** Upper-case as the user types (GSTIN, PAN, SKU). */
   uppercase?: boolean;
 }
@@ -144,6 +146,8 @@ export interface ViewSpec {
   banner?: ComponentType<{ from?: string; to?: string }>;
   /** Live mode: first and last day inputs above the list; they reach `list` as `from` and `to`. */
   dateRange?: boolean;
+  /** Live mode: a dropdown above the list whose options load from the API; the pick reaches `list` as `choice`. */
+  choiceFilter?: { label: string; all: string; options: () => Promise<readonly { value: string; label: string }[]> };
   /** No button row in the detail drawer: the record has its own buttons in `extra`. */
   noFooter?: boolean;
   /** Live mode: smallest and largest amount (₹) inputs above the list; they reach `list` as `minPaise` and `maxPaise`. */

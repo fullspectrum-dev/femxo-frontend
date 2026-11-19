@@ -45,4 +45,9 @@ export type DatasetKey =
   | "categories"
   | "payments"
   | "refunds"
-  | "reviews";
+  | "orderRefunds"
+  | "reviews"
+  | "coupons"
+  | "salesTerritories"
+  | "orderReport"
+  | "codReport";

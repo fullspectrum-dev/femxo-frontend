@@ -1,11 +1,14 @@
+import dynamic from "next/dynamic";
 import { api, idempotencyKey } from "@/lib/api";
 import type { RecordRow } from "../data/records";
-import { OrderPaymentInfo } from "../modules/extras/OrderExtras";
 import type { CreateSpec, EditSpec } from "../modules/types";
 import { formatDateTime } from "../format";
 import { lastOf, territoryNames } from "./lookups";
 import { dayOf, pageOf, stepsOf } from "./shared";
 import type { LiveService } from "./types";
+
+// Drawer panels and whole-screen views load when shown, not with every module page.
+const OrderItems = dynamic(() => import("../modules/extras/OrderItems").then((m) => m.OrderItems));
 
 /*
  * Customers, orders and invoices against femxo-backend (/customers, /orders, /billing, /delivery).
@@ -320,7 +323,7 @@ export const ordersService: LiveService = {
             : r.status === "payment_failed"
               ? "The payment failed. The customer can try again until the payment window closes."
               : null,
-    extra: OrderPaymentInfo,
+    extra: OrderItems,
     actions: [
       {
         key: "cancel",

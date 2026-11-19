@@ -33,7 +33,7 @@ import { AuthApiError } from "@/features/auth/services/auth-client";
 import { describeError, ERROR_MESSAGES } from "../data/error-messages";
 import { allowed } from "../modules/allowed";
 import { approversFor } from "./approvers";
-import { executeRefund, latestReconciliation, paymentsInPeriod, requestRefund, runReconciliation } from "./payments.api";
+import { executeRefund, latestReconciliation, paymentConfig, paymentSummary, processOrderRefund, requestRefund, runReconciliation } from "./payments.api";
 import {
   flagLabel,
   inDays,
@@ -49,11 +49,15 @@ import {
   refundRow,
   refundableLeft,
   rupeesToPaise,
-  summarize,
+  orderRefundRow,
+  orderRefundToast,
+  summaryCards,
+  summaryPeriod,
 } from "./payments.mappers";
 import type { ApiPayment, ApiRefund } from "./payments.mappers";
-import { paymentsService, refundsService } from "./payments.service";
+import { orderRefundsService, paymentsService, refundsService } from "./payments.service";
 import { payoutQuery } from "./finance.service";
+import { transferQuery, transfersService } from "./transfers.service";
 import { customersService, ordersService, orderRow, orderTimeline, paymentText } from "./sales.service";
 import { reviewRow, reviewsService, stars } from "./reviews.service";
 import { roleText, territoryText, toRow as userRow, usersService } from "./users.service";
@@ -198,19 +202,47 @@ describe("search, days and amounts", () => {
   });
 });
 
-describe("summary cards", () => {
-  it("adds up captured, failed, refunded and flagged", () => {
-    const s = summarize([
-      payment(),
-      payment({ id: "2", amountPaise: 20_000, status: "failed", capturedPaise: 0, capturedAt: null }),
-      payment({ id: "3", status: "partially_refunded", refundedPaise: 30_000, refundReservedPaise: 30_000 }),
-      payment({ id: "4", status: "captured", flags: ["duplicate_payment"], amountPaise: 70_000, capturedPaise: 70_000 }),
-    ]);
-    expect(s).toMatchObject({ total: 4, capturedPaise: 150_000 + 150_000 + 70_000, capturedCount: 3, failedPaise: 20_000, failedCount: 1, refundedPaise: 30_000, refundedCount: 1, flaggedPaise: 70_000, flaggedCount: 1 });
+describe("summary cards (server totals)", () => {
+  const api = {
+    from: "2026-10-31T18:30:00.000Z",
+    before: "2026-11-03T18:30:00.000Z",
+    totals: { count: 9, amountPaise: 900_000, capturedPaise: 370_000, refundedPaise: 30_000, flagged: 2 },
+    byStatus: {
+      captured: { count: 3, amountPaise: 400_000, capturedPaise: 300_000, refundedPaise: 0 },
+      partially_refunded: { count: 1, amountPaise: 100_000, capturedPaise: 70_000, refundedPaise: 30_000 },
+      failed: { count: 2, amountPaise: 20_000, capturedPaise: 0, refundedPaise: 0 },
+    },
+  };
+
+  it("reads captured, failed, refunded and flagged from the API's totals", () => {
+    expect(summaryCards(api)).toEqual({ capturedPaise: 370_000, capturedCount: 4, failedPaise: 20_000, failedCount: 2, refundedPaise: 30_000, refundedCount: 1, flaggedCount: 2, total: 9 });
   });
 
-  it("is zero for no payments", () => {
-    expect(summarize([])).toMatchObject({ total: 0, capturedPaise: 0, flaggedCount: 0 });
+  it("is zero when the window is empty", () => {
+    expect(summaryCards({ ...api, totals: { count: 0, amountPaise: 0, capturedPaise: 0, refundedPaise: 0, flagged: 0 }, byStatus: {} })).toMatchObject({ total: 0, capturedPaise: 0, failedCount: 0, refundedCount: 0 });
+  });
+
+  it("names the window in India days (before is exclusive)", () => {
+    expect(summaryPeriod(api)).toEqual({ from: "2026-11-01", to: "2026-11-03" });
+  });
+
+  it("asks the server for the totals of the chosen days, or the default window", async () => {
+    reply.mockReturnValue(api);
+    await paymentSummary("2026-11-01", "2026-11-03");
+    await paymentSummary();
+    expect(calls[0]).toMatchObject({ path: "/payments/summary", body: { from: "2026-11-01", to: "2026-11-03" } });
+    expect(calls[1]?.body).toEqual({ from: undefined, to: undefined });
+  });
+});
+
+describe("payment config", () => {
+  it("is read once and the threshold drives the approval rule", async () => {
+    reply.mockReturnValue({ refundApprovalThresholdPaise: 1_000_000, orderRefundApproverConfigured: true, onlineEnabled: true, currency: "INR" });
+    const config = await paymentConfig();
+    await paymentConfig();
+    expect(calls.filter((c) => c.path === "/payments/config")).toHaveLength(1);
+    expect(needsRefundApproval(999_999, config.refundApprovalThresholdPaise)).toBe(false);
+    expect(needsRefundApproval(1_000_000, config.refundApprovalThresholdPaise)).toBe(true);
   });
 });
 
@@ -226,7 +258,14 @@ describe("payments list", () => {
     expect(res.items[0]).toMatchObject({ amount: 150_000 });
   });
 
-  it("sends a customer ID or a reference to the API and keeps other text for the page", async () => {
+  it("filters days and amounts on the server, in the API's parameter names", async () => {
+    reply.mockReturnValue(page([payment()]));
+    await paymentsService.list({ from: "2026-11-01", to: "2026-11-05", minPaise: 50_000, maxPaise: 90_000, limit: 20 });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.body).toMatchObject({ from: "2026-11-01", to: "2026-11-05", minAmountPaise: 50_000, maxAmountPaise: 90_000 });
+  });
+
+  it("sends a customer ID or a reference to the API", async () => {
     reply.mockReturnValue(page([]));
     await paymentsService.list({ q: "64b0000000000000000000cc", limit: 20 });
     expect(calls[0]?.body).toMatchObject({ customerId: "64b0000000000000000000cc" });
@@ -234,32 +273,56 @@ describe("payments list", () => {
     expect(calls[1]?.body).toMatchObject({ reference: "order:64b0000000000000000000aa" });
   });
 
-  it("narrows by amount on pages of 100 and keeps going until it has enough", async () => {
+  it("only a text search over provider IDs reads pages of 100 here, keeping the server's other filters", async () => {
     reply
-      .mockReturnValueOnce(page([payment({ id: "a", amountPaise: 1_000 })], "p2"))
-      .mockReturnValueOnce(page([payment({ id: "b", amountPaise: 90_000 }), payment({ id: "c", amountPaise: 95_000 })], null));
-    const res = await paymentsService.list({ minPaise: 50_000, limit: 2 });
-    expect(calls.map((c) => (c.body as { limit: number }).limit)).toEqual([100, 100]);
-    expect(res.items.map((r) => r.id)).toEqual(["b", "c"]);
-    expect(res.nextCursor).toBeNull();
+      .mockReturnValueOnce(page([payment({ id: "a", providerPaymentId: "pay_other" })], "p2"))
+      .mockReturnValueOnce(page([payment({ id: "b" })], null));
+    const res = await paymentsService.list({ q: "pay_pq1", from: "2026-11-01", limit: 20 });
+    expect(calls.map((c) => c.body)).toMatchObject([{ limit: 100, from: "2026-11-01" }, { limit: 100, from: "2026-11-01" }]);
+    expect(res.items.map((r) => r.id)).toEqual(["b"]);
+  });
+});
+
+describe("order refunds", () => {
+  const raw = { id: "64b0000000000000000000e1", orderId: "64b0000000000000000000aa", providerPaymentId: "pay_1", amountPaise: 99_950, reason: "Order cancelled", status: "failed" as const, paymentRefundId: null, attempts: 8, failureReason: "PAYMENT_NOT_FOUND", processedAt: null, createdAt: "2026-11-03T10:00:00.000Z" };
+
+  it("maps a row and words the result of pressing process", () => {
+    expect(orderRefundRow(raw)).toMatchObject({ code: "OR-0000E1", amount: 99_950, problem: "PAYMENT_NOT_FOUND", status: "failed" });
+    expect(orderRefundToast("done", "OR-1")).toBe("OR-1 refunded.");
+    expect(orderRefundToast("awaiting_approval", "OR-1")).toContain("approver");
+    expect(orderRefundToast("failed", "OR-1")).toContain("failed");
+    expect(orderRefundToast("processing", "OR-1")).toContain("Razorpay");
   });
 
-  it("stops at the first day: older rows cannot match", async () => {
-    reply.mockReturnValueOnce(page([payment({ id: "new", createdAt: "2026-11-05T05:00:00.000Z" }), payment({ id: "old", createdAt: "2026-10-01T05:00:00.000Z" })], "more"));
-    const res = await paymentsService.list({ from: "2026-11-01", limit: 20 });
-    expect(calls).toHaveLength(1);
-    expect(res.items.map((r) => r.id)).toEqual(["new"]);
-    expect(res.nextCursor).toBeNull();
+  it("lists with the API's status filter", async () => {
+    reply.mockReturnValue({ items: [raw], nextCursor: null });
+    const res = await orderRefundsService.list({ status: "failed", limit: 20 });
+    expect(calls[0]).toMatchObject({ path: "/payments/order-refunds", body: { status: "failed", limit: 20 } });
+    expect(res.items).toHaveLength(1);
   });
 
-  it("totals a period over as many pages as needed and says when it was cut short", async () => {
-    reply.mockReturnValueOnce(page([payment({ id: "a" })], "p2")).mockReturnValueOnce(page([payment({ id: "b", createdAt: "2026-09-01T00:00:00.000Z" })], "p3"));
-    const { payments, capped } = await paymentsInPeriod("2026-11-01", undefined);
-    expect(payments.map((p) => p.id)).toEqual(["a"]);
-    expect(capped).toBe(false);
-    reply.mockReset();
-    reply.mockReturnValue(page([payment()], "always-more"));
-    expect((await paymentsInPeriod(undefined, undefined, 2)).capped).toBe(true);
+  it("processes, asks an approver, and retries with the right body", async () => {
+    reply.mockReturnValue({ orderRefund: { ...raw, status: "done" }, outcome: { status: "done", handled: true } });
+    const row = await orderRefundsService.transition!({ id: raw.id, status: "requested" }, "process", "done");
+    expect(calls[0]).toMatchObject({ method: "POST", path: `/payments/order-refunds/${raw.id}/process`, body: {} });
+    expect(row).toMatchObject({ status: "done", toast: "OR-0000E1 refunded." });
+    await orderRefundsService.transition!({ id: raw.id, status: "requested" }, "approver", "awaiting_approval", { picked: "u2" });
+    expect(calls[1]?.body).toEqual({ assignedTo: "u2" });
+    await orderRefundsService.transition!({ id: raw.id, status: "failed" }, "retry", "requested");
+    expect(calls[2]?.body).toEqual({ retry: true });
+    await processOrderRefund("x");
+    expect(calls[3]?.body).toEqual({});
+  });
+});
+
+describe("stock transfers list", () => {
+  it("sends status, warehouse, search and days to the API (a draft is the panel's approved)", async () => {
+    expect(transferQuery({ q: " TR-1 ", status: "approved", choice: "w1", from: "2026-11-01", to: "2026-11-09" })).toEqual({ status: "draft", warehouseId: "w1", q: "TR-1", from: "2026-11-01", to: "2026-11-09" });
+    expect(transferQuery({ status: "in_transit" }).status).toBe("in_transit");
+    expect(transferQuery({}).status).toBeUndefined();
+    reply.mockImplementation((path) => (path === "/inventory/transfers" ? { transfers: [], nextCursor: null } : { warehouses: [], items: [], nextNone: null, nextCursor: null }));
+    await transfersService.list({ q: "TR-1", status: "received", choice: "w1", from: "2026-11-01", limit: 20 });
+    expect(calls.find((c) => c.path === "/inventory/transfers")?.body).toMatchObject({ status: "received", warehouseId: "w1", q: "TR-1", from: "2026-11-01" });
   });
 });
 

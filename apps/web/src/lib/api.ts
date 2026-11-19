@@ -27,6 +27,8 @@ export const idempotencyKey = () => `adm-${crypto.randomUUID()}`;
 
 export const api = {
   get: <T>(path: string, query?: Query) => call<T>("GET", withQuery(path, query)),
+  /** A text answer, such as a CSV export. */
+  text: (path: string, query?: Query) => call<string>("GET", withQuery(path, query)),
   post: <T>(path: string, body?: unknown, headers?: Record<string, string>) => call<T>("POST", path, body ?? {}, headers),
   put: <T>(path: string, body?: unknown) => call<T>("PUT", path, body ?? {}),
   patch: <T>(path: string, body: unknown) => call<T>("PATCH", path, body),

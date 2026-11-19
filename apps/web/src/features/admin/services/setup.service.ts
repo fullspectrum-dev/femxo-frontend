@@ -1,6 +1,6 @@
 import { api } from "@/lib/api";
 import type { RecordRow } from "../data/records";
-import type { CreateSpec } from "../modules/types";
+import type { CreateSpec, EditSpec, FormValues } from "../modules/types";
 import { territoryNames } from "./lookups";
 import { dayOf, pageOf } from "./shared";
 import type { LiveService } from "./types";
@@ -10,6 +10,16 @@ import type { LiveService } from "./types";
  * (/inventory/warehouses) and commission plans (/commission). Archive and restore are the only
  * state changes; nothing is ever deleted.
  */
+
+/** Only the fields whose trimmed value changed (PATCH bodies send nothing else). */
+function changed(values: FormValues, before: Record<string, unknown>, keys: readonly string[]): Record<string, string> {
+  const patch: Record<string, string> = {};
+  for (const key of keys) {
+    const next = String(values[key] ?? "").trim();
+    if (next !== String(before[key] ?? "")) patch[key] = next;
+  }
+  return patch;
+}
 
 const needleOf = (q: string | undefined) => q?.trim().toLowerCase() || "";
 const matches = (needle: string, ...values: unknown[]) => !needle || values.some((v) => String(v ?? "").toLowerCase().includes(needle));
@@ -40,8 +50,27 @@ const brandCreate: CreateSpec = {
   toast: (v) => `${v.name} added.`,
 };
 
+const brandEdit: EditSpec = {
+  label: "Edit",
+  title: "Edit brand",
+  description: "Rename the brand or change its web address. Products filed under it follow.",
+  fields: brandCreate.fields,
+  load: async (row) => {
+    const { brand } = await api.get<{ brand: ApiBrand }>(`/catalog/brands/${row.id}`, { includeArchived: true });
+    return { values: { name: brand.name, slug: brand.slug }, images: [] };
+  },
+  toast: (v) => `${v.name} saved.`,
+};
+
 export const brandsService: LiveService = {
   canCreate: true,
+  editSpec: brandEdit,
+  async update(row, values) {
+    const patch = changed(values, { name: row.name, slug: row.slug }, ["name", "slug"]);
+    if (!patch.slug) delete patch.slug;
+    if (!Object.keys(patch).length) return row;
+    return brandRow((await api.patch<{ brand: ApiBrand }>(`/catalog/brands/${row.id}`, patch)).brand);
+  },
   actions: ["archive", "restore"],
   searchPlaceholder: "Filter the brands on this page…",
   createSpec: brandCreate,
@@ -113,8 +142,44 @@ const categoryCreate: CreateSpec = {
   prepare: async () => ({ parent: [TOP_LEVEL, ...categoryRows(await allCategories()).filter((r) => r.status === "active").map((r) => String(r.path))] }),
 };
 
+const categoryEdit: EditSpec = {
+  label: "Edit",
+  title: "Edit category",
+  description: "Rename it, change its web address or position, or move it under another parent.",
+  fields: [
+    { name: "name", label: "Category name", kind: "text", required: true },
+    { name: "slug", label: "Web address (slug)", kind: "text", required: true, pattern: { regex: /^[a-z0-9]+(-[a-z0-9]+)*$/, message: "Use lower-case letters, digits and dashes." } },
+    { name: "parent", label: "Parent category", kind: "select", required: true, options: [] },
+    { name: "sortOrder", label: "Position", kind: "number", min: 0, helper: "Lower numbers show first." },
+  ],
+  load: async (row) => {
+    const rows = categoryRows(await allCategories());
+    const self = rows.find((r) => r.id === row.id) ?? row;
+    // A category can't go under itself or one of its own children.
+    const parents = rows.filter((r) => r.status === "active" && r.id !== row.id && !String(r.path).startsWith(`${self.path} › `)).map((r) => String(r.path));
+    const parentPath = self.parent === "Top level" ? TOP_LEVEL : String(self.path).split(" › ").slice(0, -1).join(" › ");
+    return { values: { name: String(self.name), slug: String(self.slug), parent: parentPath, sortOrder: String(self.order) }, images: [], options: { parent: [TOP_LEVEL, ...parents] } };
+  },
+  toast: (v) => `${v.name} saved.`,
+};
+
 export const categoriesService: LiveService = {
   canCreate: true,
+  editSpec: categoryEdit,
+  async update(row, values) {
+    const rows = categoryRows(await allCategories());
+    const self = rows.find((r) => r.id === row.id) ?? row;
+    const patch: Record<string, unknown> = changed(values, { name: self.name, slug: self.slug }, ["name", "slug"]);
+    const parentLabel = String(values.parent ?? TOP_LEVEL);
+    const parentId = parentLabel === TOP_LEVEL ? null : (rows.find((r) => r.path === parentLabel)?.id ?? null);
+    const oldParent = self.parent === "Top level" ? null : (rows.find((r) => r.path === String(self.path).split(" › ").slice(0, -1).join(" › "))?.id ?? null);
+    if (parentId !== oldParent) patch.parentId = parentId;
+    const order = String(values.sortOrder ?? "").trim();
+    if (order && Number(order) !== Number(self.order)) patch.sortOrder = Number(order);
+    if (!Object.keys(patch).length) return row;
+    await api.patch(`/catalog/categories/${row.id}`, patch);
+    return categoryRows(await allCategories()).find((r) => r.id === row.id) ?? row;
+  },
   actions: ["archive", "restore"],
   searchPlaceholder: "Search categories by name",
   createSpec: categoryCreate,
@@ -167,8 +232,27 @@ const warehouseCreate: CreateSpec = {
   toast: (v) => `${v.name} added.`,
 };
 
+const warehouseEdit: EditSpec = {
+  label: "Edit",
+  title: "Edit warehouse",
+  description: "Change its name, code or address. Stock and history stay with it.",
+  fields: warehouseCreate.fields,
+  load: async (row) => {
+    const { warehouse } = await api.get<{ warehouse: ApiWarehouse }>(`/inventory/warehouses/${row.id}`);
+    return { values: { name: warehouse.name, code: warehouse.code, address: warehouse.address ?? "" }, images: [] };
+  },
+  toast: (v) => `${v.name} saved.`,
+};
+
 export const warehousesService: LiveService = {
   canCreate: true,
+  editSpec: warehouseEdit,
+  async update(row, values) {
+    const before = (await api.get<{ warehouse: ApiWarehouse }>(`/inventory/warehouses/${row.id}`)).warehouse;
+    const patch = changed({ ...values, code: String(values.code ?? "").toUpperCase() }, { ...before }, ["name", "code", "address"]);
+    if (!Object.keys(patch).length) return row;
+    return warehouseRow((await api.patch<{ warehouse: ApiWarehouse }>(`/inventory/warehouses/${row.id}`, patch)).warehouse);
+  },
   actions: ["archive", "restore"],
   searchPlaceholder: "Filter the warehouses on this page…",
   createSpec: warehouseCreate,

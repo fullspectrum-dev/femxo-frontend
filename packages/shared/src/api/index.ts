@@ -24,6 +24,6 @@ export type { AddressApi } from "./address-api";
 export { createOrdersApi } from "./orders-api";
 export type { CheckoutInput, OrderQuery, OrdersApi } from "./orders-api";
 export { createSupportApi } from "./support-api";
-export type { SupportApi } from "./support-api";
+export type { Contact, SupportApi } from "./support-api";
 export { createPrimeApi } from "./prime-api";
 export type { PrimeApi } from "./prime-api";

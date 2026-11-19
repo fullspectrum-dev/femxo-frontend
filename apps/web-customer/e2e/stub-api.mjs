@@ -34,6 +34,8 @@ function reset() {
     prime: null,
     control: { capture: true },
     lastCheckoutBody: null,
+    config: { codMaxPaise: 500000, codOpenOrderLimit: 2, codEnabled: true, onlineEnabled: true, deliveryChargePaise: 0, maxOrderPaise: 50000000 },
+    canReview: { canReview: false, reason: "NOT_A_BUYER" },
   };
   for (const p of PRODUCTS) for (const v of p.variants) v.availableQty = v.id === "v1" ? 5 : 10;
 }
@@ -116,6 +118,8 @@ async function handle(req, res) {
     if (b.prices) Object.assign(S.prices, b.prices);
     if (b.capture !== undefined) S.control.capture = b.capture;
     if (b.availableQty) for (const [id, q] of Object.entries(b.availableQty)) variantOf(id).ref.availableQty = q;
+    if (b.config) Object.assign(S.config, b.config);
+    if (b.canReview) S.canReview = b.canReview;
     if (b.capturePending) for (const o of S.orders) if (o.status === "pending_payment") settle(o);
     return json(res, 200, { ok: true });
   }
@@ -143,6 +147,15 @@ async function handle(req, res) {
     const known = pin === "801103";
     return json(res, 200, { pincode: pin, known, serviceable: known, locations: known ? [{ id: "village:1", type: "village", name: "Bihta", serviceable: true, coverage: "district" }] : [] });
   }
+  if (m === "GET" && r === "/checkout/config") return json(res, 200, S.config);
+  if (m === "GET" && r === "/catalog/variants") {
+    const ids = (url.searchParams.get("ids") ?? "").split(",").filter(Boolean);
+    const items = ids.flatMap((id) => {
+      const v = variantOf(id);
+      return v ? [{ variantId: v.id, productId: v.product.id, name: v.product.name, slug: v.product.slug, image: null, label: v.label, packOf: 1, contains: null, mrp: v.mrp, price: S.prices[v.id], tier: "selling", inStock: v.ref.availableQty > 0, availableQty: v.ref.availableQty }] : [];
+    });
+    return json(res, 200, { items });
+  }
   if (m === "GET" && r === "/auth/config") return json(res, 200, { otp: { enabled: true, length: 6, resendCooldownSeconds: 30, validitySeconds: 300, maxAttempts: 5 } });
   if (m === "GET" && r === "/membership/plans") return json(res, 200, { items: PLANS });
 
@@ -151,6 +164,7 @@ async function handle(req, res) {
   if (m === "POST" && r === "/auth/refresh") return signedIn ? json(res, 200, { accessToken: "tok_stub", expiresIn: 900 }) : fail(res, 401, "UNAUTHENTICATED");
   if (req.headers.authorization !== "Bearer tok_stub") return fail(res, 401, "UNAUTHENTICATED", "Sign in");
   if (m === "GET" && r === "/me") return json(res, 200, { customer });
+  if (m === "GET" && /^\/products\/[^/]+\/reviews\/eligibility$/.test(r)) return json(res, 200, S.canReview);
   if (m === "GET" && r === "/me/prices") return json(res, 200, { prices: {} });
   if (r === "/me/wishlist") return json(res, 200, { items: [] });
 
@@ -188,7 +202,7 @@ async function handle(req, res) {
     const address = S.addresses.find((a) => a.id === b.addressId);
     if (!address) return fail(res, 404, "ADDRESS_NOT_FOUND");
     const online = b.paymentMethod === "online";
-    if (!online && view.totalPaise > 500000) return fail(res, 422, "COD_NOT_AVAILABLE");
+    if (!online && view.totalPaise > S.config.codMaxPaise) return fail(res, 422, "COD_NOT_AVAILABLE");
     const n = ++S.seq;
     const order = {
       id: `o${n}`, orderNumber: `FX-${1000 + n}`, status: online ? "pending_payment" : "placed", paymentMethod: b.paymentMethod, paymentStatus: online ? "pending" : "none", totalPaise: view.totalPaise,

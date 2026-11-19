@@ -24,6 +24,7 @@ export const STATUS_META = {
   recovered: { label: "Recovered", tone: "success" },
   closed: { label: "Closed", tone: "neutral" },
   captured: { label: "Captured", tone: "success" },
+  done: { label: "Done", tone: "success" },
   processed: { label: "Processed", tone: "success" },
 
   pending: { label: "Pending", tone: "warning" },
@@ -79,6 +80,7 @@ export const STATUS_META = {
   archived: { label: "Archived", tone: "neutral" },
   retried: { label: "Retried", tone: "neutral" },
   inactive: { label: "Inactive", tone: "neutral" },
+  paused: { label: "Paused", tone: "neutral" },
   not_required: { label: "Not required", tone: "neutral" },
   written_off: { label: "Written off", tone: "neutral" },
   unpublished: { label: "Never published", tone: "neutral" },

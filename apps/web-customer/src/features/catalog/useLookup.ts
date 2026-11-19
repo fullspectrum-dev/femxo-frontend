@@ -10,9 +10,9 @@ const EMPTY: CatalogLookup = { products: [], variants: {} };
  * Names, pictures and packs for the ids an order or wishlist carries. Unknown ids simply have no entry, and a failed lookup
  * leaves the page showing what it has (an order is still right without pictures).
  */
-export function useCatalogLookup(ids: { variantIds?: readonly string[]; productIds?: readonly string[] }) {
+export function useCatalogLookup(ids: { variantIds?: readonly string[] }) {
   const variantKey = [...new Set(ids.variantIds ?? [])].sort().join(",");
-  const productKey = [...new Set(ids.productIds ?? [])].sort().join(",");
+  const productKey = "";
   const [found, setFound] = useState<{ key: string; data: CatalogLookup } | null>(null);
   const key = `${variantKey}|${productKey}`;
 
@@ -20,7 +20,7 @@ export function useCatalogLookup(ids: { variantIds?: readonly string[]; productI
     if (!variantKey && !productKey) return;
     let cancelled = false;
     getProductsApi()
-      .lookup({ variantIds: variantKey ? variantKey.split(",") : [], productIds: productKey ? productKey.split(",") : [] })
+      .lookup({ variantIds: variantKey ? variantKey.split(",") : [] })
       .then((data) => !cancelled && setFound({ key, data }))
       .catch(() => !cancelled && setFound({ key, data: EMPTY }));
     return () => {

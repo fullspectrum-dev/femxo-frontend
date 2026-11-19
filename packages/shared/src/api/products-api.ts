@@ -1,11 +1,12 @@
 import { z } from "zod";
-import { Availability, Brand, CatalogLookup, Category, HomeContent, ProductDetail, ProductSummary } from "../contracts/catalog";
+import { Availability, Brand, Category, HomeContent, ProductDetail, ProductSummary } from "../contracts/catalog";
 import { page } from "../contracts/common";
-import { Review, ReviewList, type ReviewInput } from "../contracts/commerce";
+import { Review, ReviewEligibility, ReviewList, type ReviewInput } from "../contracts/commerce";
 import type { SearchQueryInput } from "../contracts/search";
 import type { ApiAdapter, QueryValue } from "./adapter";
 import { STORE_BASE } from "./auth-api";
 import { request } from "./request";
+import { toLookup, VARIANTS_PER_REQUEST, VariantsResponse } from "./variants-lookup";
 
 /** A search/filter query as URL query values (arrays repeat the key; empty values are left out). */
 export function toQueryParams(input: SearchQueryInput): Record<string, QueryValue> {
@@ -40,13 +41,20 @@ export function createProductsApi(adapter: ApiAdapter) {
     /** Needs a delivered order of this product (403 NOT_A_BUYER), one per customer (409 REVIEW_EXISTS). Staff publish it before it shows. */
     submitReview: async (productId: string, input: ReviewInput) =>
       (await request(adapter, { method: "POST", path: `${STORE_BASE}/products/${encodeURIComponent(productId)}/reviews`, body: input }, z.object({ review: Review.passthrough() }))).review,
-    /** Names, pictures and packs for variant and product ids (the cart, orders and wishlist carry ids only). */
-    lookup: ({ variantIds = [], productIds = [] }: { variantIds?: readonly string[]; productIds?: readonly string[] }) =>
-      request(
-        adapter,
-        { method: "GET", path: "/catalog/lookup", query: { variantIds: variantIds.length ? variantIds.join(",") : undefined, productIds: productIds.length ? productIds.join(",") : undefined } },
-        CatalogLookup
-      ),
+    /**
+     * Names, pictures, packs and prices for variant ids (GET /store/v1/catalog/variants, up to 50 per request): the cart, orders and
+     * wishlist carry ids only. Prices are the caller's tier. Variants no longer on sale are simply missing from the answer.
+     */
+    lookup: async ({ variantIds = [] }: { variantIds?: readonly string[] }) => {
+      const ids = [...new Set(variantIds)];
+      const batches: string[][] = [];
+      for (let i = 0; i < ids.length; i += VARIANTS_PER_REQUEST) batches.push(ids.slice(i, i + VARIANTS_PER_REQUEST));
+      const answers = await Promise.all(batches.map((batch) => request(adapter, { method: "GET", path: `${STORE_BASE}/catalog/variants`, query: { ids: batch.join(",") } }, VariantsResponse)));
+      return toLookup(answers.flatMap((a) => a.items));
+    },
+    /** Whether the signed-in customer may review this product now: reason is null, NOT_A_BUYER, REVIEW_EXISTS or PRODUCT_NOT_FOUND. */
+    reviewEligibility: (productId: string, signal?: AbortSignal) =>
+      request(adapter, { method: "GET", path: `${STORE_BASE}/products/${encodeURIComponent(productId)}/reviews/eligibility`, signal }, ReviewEligibility),
     /** Live stock and the price for the signed-in tier, to refresh a prerendered page. */
     availability: (slug: string, signal?: AbortSignal) =>
       request(adapter, { method: "GET", path: `/catalog/products/${encodeURIComponent(slug)}/availability`, signal }, z.array(Availability)),

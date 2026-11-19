@@ -30,4 +30,6 @@ export interface ListQuery {
   /** Smallest and largest amount in paise, for views with an amount range. */
   minPaise?: number;
   maxPaise?: number;
+  /** The value picked in the view's `choiceFilter` (e.g. a warehouse ID). */
+  choice?: string;
 }

@@ -11,7 +11,7 @@ import { Badge, Button, ErrorState, Skeleton } from "@femxo/ui";
 import { RequireCustomer } from "@/features/auth/components/Guards";
 import { getSupportApi } from "@/lib/api";
 import { TextArea } from "./Fields";
-import { TICKET_STATUS } from "./SupportPage";
+import { SupportUnavailable, TICKET_STATUS } from "./SupportPage";
 
 const WHEN = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
@@ -19,7 +19,7 @@ function Thread({ id, support }: { id: string; support?: SupportApi }) {
   const apiRef = useRef(support);
   const client = () => (apiRef.current ??= getSupportApi());
   const [ticket, setTicket] = useState<Ticket | null>(null);
-  const [state, setState] = useState<"loading" | "ready" | "missing" | "error">("loading");
+  const [state, setState] = useState<"loading" | "ready" | "missing" | "unavailable" | "error">("loading");
   const [reply, setReply] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -29,7 +29,7 @@ function Thread({ id, support }: { id: string; support?: SupportApi }) {
       setTicket(await client().get(id));
       setState("ready");
     } catch (e) {
-      setState(isApiError(e, "NOT_FOUND") ? "missing" : "error");
+      setState(isApiError(e, "NOT_FOUND") ? "missing" : isApiError(e, "NOT_AVAILABLE") ? "unavailable" : "error");
     }
   }
 
@@ -64,6 +64,7 @@ function Thread({ id, support }: { id: string; support?: SupportApi }) {
       </div>
     );
   }
+  if (state === "unavailable") return <SupportUnavailable />;
   if (state === "missing") return <ErrorState title="We couldn't find that request" message="It may belong to another account." />;
   if (state === "error" || !ticket) {
     return (

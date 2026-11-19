@@ -120,7 +120,8 @@ export const fetchTransport: Transport = async ({ method, path, body, accessToke
       try {
         parsed = JSON.parse(text);
       } catch {
-        parsed = undefined;
+        // A text answer (a CSV export) is passed on as it came; anything else that isn't JSON is no body.
+        parsed = /^text\//.test(response.headers.get("Content-Type") ?? "") ? text : undefined;
       }
     }
     const retryAfter = Number(response.headers.get("Retry-After"));
