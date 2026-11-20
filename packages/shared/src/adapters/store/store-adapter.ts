@@ -1,5 +1,6 @@
 import type { ApiAdapter, ApiRequest, ApiResponse } from "../../api/adapter";
 import type { Banner, Brand, Category, ProductDetail, ProductSummary } from "../../contracts/catalog";
+import { ApiHomeLayout, knownPlacements, type CollectionSource, type HomeLayout, type Placement } from "../../contracts/campaign";
 import { packArtUrl } from "../../lib/pack-art";
 
 /*
@@ -68,7 +69,7 @@ function fallbackImage(p: StoreProduct, brandName: string): string {
 }
 
 /** Offers shown while the backend has no banners of its own: flat Femxo artwork, claims the store can stand behind. */
-export const STORE_BANNERS: Banner[] = [
+export const STORE_BANNERS: (Banner & { image: string; subtitle: string })[] = [
   { id: "store-groceries", title: "Fresh groceries at your doorstep", subtitle: "Daily needs delivered across Bihar", image: "/banners/groceries.webp", href: "/search" },
   { id: "store-dairy", title: "Pure goodness dairy", subtitle: "Milk, curd, ghee and more", image: "/banners/dairy.webp", href: "/search?q=dairy" },
   { id: "store-vegetables", title: "Fresh vegetables, farm to home", subtitle: "Picked fresh and delivered fast", image: "/banners/vegetables.webp", href: "/search?q=vegetables" },
@@ -98,7 +99,7 @@ const json = (body: unknown, status = 200): ApiResponse => ({ status, body });
 const fail = (status: number, code: string, message: string): ApiResponse => ({ status, body: { error: { code, message } } });
 const unavailable = (what: string) => fail(503, "NOT_AVAILABLE", `${what} isn't available yet.`);
 
-interface Snapshot {
+export interface Snapshot {
   at: number;
   categories: Category[];
   brands: Brand[];
@@ -209,6 +210,18 @@ export function createStoreAdapter(http: ApiAdapter): ApiAdapter {
       const byId = brandIndex(brands);
       const deals = [...products].sort((a, b) => discountOf(b) - discountOf(a)).slice(0, 12).map((p) => summary(p, byId));
       return json({ banners: STORE_BANNERS, deals, featuredCategories: categories.filter((c) => c.parentId === null), primePicks: [] });
+    }
+    if (path === "/storefront/campaign") {
+      // No campaign layout (backend down, or an answer this build can't read): the usual home page, never an error.
+      let layout: ApiHomeLayout;
+      try {
+        const parsed = ApiHomeLayout.safeParse(await get("/home", q.pincode ? { pincode: String(q.pincode) } : undefined));
+        if (!parsed.success) return json(null);
+        layout = parsed.data;
+      } catch {
+        return json(null);
+      }
+      return json(resolveLayout(layout, await current()));
     }
     if (path === "/catalog/categories") return json((await current()).categories);
     if (path === "/catalog/brands") return json((await current()).brands);
@@ -397,4 +410,54 @@ function listing(snap: Snapshot, q: NonNullable<ApiRequest["query"]>) {
   function empty() {
     return { items: [], nextCursor: null, total: 0, facets: { brands: [], priceBuckets: [], ratings: [], primeCount: 0 }, correctedQuery: null };
   }
+}
+
+/**
+ * The campaign layout with its products, categories and banners in hand, from the catalog snapshot (ADR 0022 §8). A product or
+ * category that is gone drops out; a rail that ends up empty is left out. Placement types this build doesn't render are left out.
+ */
+export function resolveLayout(api: ApiHomeLayout, snap: Snapshot): HomeLayout {
+  const byId = brandIndex(snap.brands);
+  const products = new Map(snap.products.map((p) => [p.id, p]));
+  const categories = new Map(snap.categories.map((c) => [c.id, c]));
+  const collect = (source: CollectionSource): ProductSummary[] => {
+    if (source.kind === "curated") return source.productIds.flatMap((id) => { const p = products.get(id); return p ? [summary(p, byId)] : []; });
+    const minDiscount = (source.minDiscountPercent ?? 0) / 100;
+    // "newest" has no date in the snapshot: catalogue order stands in for it.
+    const sort = source.sort === "newest" ? "relevance" : source.sort;
+    return listing(snap, { category: source.categoryId, brand: source.brandId, sort, limit: 100 })
+      .items.filter((item) => discountOf(products.get(item.id)!) >= minDiscount)
+      .slice(0, source.limit);
+  };
+  const resolve = (item: unknown): Placement[] => knownPlacements([item]).flatMap((p): Placement[] => {
+    switch (p.type) {
+      case "hero":
+      case "coupon_strip":
+        return p.type === "coupon_strip" && p.coupons.length === 0 ? [] : [p];
+      case "banner_row": {
+        const banners: Banner[] = p.banners.map((b, i) => ({ id: `${p.id}:${i}`, ...b }));
+        return [{ ...p, banners }];
+      }
+      case "category_grid": {
+        const list = p.categoryIds.flatMap((id) => categories.get(id) ?? []);
+        return list.length ? [{ id: p.id, campaign: p.campaign, audience: p.audience, position: p.position, type: p.type, title: p.title, categories: list }] : [];
+      }
+      case "collection_rail":
+      case "flash_deal": {
+        const list = collect(p.collection.source);
+        if (!list.length) return [];
+        const { collection: _c, ...rest } = p;
+        return [{ ...rest, products: list } as Placement];
+      }
+    }
+  });
+  return {
+    theme: api.theme,
+    strip: api.strip,
+    hero: api.hero ? (resolve(api.hero).find((p) => p.type === "hero") ?? null) : null,
+    placements: api.placements.flatMap(resolve),
+    serverTime: api.serverTime,
+    freeDeliveryThresholdPaise: api.freeDeliveryThresholdPaise,
+    eta: null,
+  };
 }

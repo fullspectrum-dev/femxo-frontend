@@ -60,15 +60,23 @@ export function BannerRow({ banners }: { banners: readonly Banner[] }) {
         {banners.map((banner, index) => (
           <li key={banner.id} aria-roledescription="slide" aria-label={t("banners.slide", { n: index + 1, total: banners.length })} className="w-[92%] flex-none snap-start md:w-[calc(50%-6px)]">
             <Link href={banner.href} className="relative block aspect-[3/1] overflow-hidden rounded-card focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">
-              <Image
-                src={banner.image}
-                alt={`${banner.title}. ${banner.subtitle}`}
-                fill
-                sizes="(min-width: 768px) 50vw, 100vw"
-                loading={index === 0 ? "eager" : undefined}
-                fetchPriority={index === 0 ? "high" : undefined}
-                className="object-cover"
-              />
+              {banner.image ? (
+                <Image
+                  src={banner.image}
+                  alt={banner.subtitle ? `${banner.title}. ${banner.subtitle}` : banner.title}
+                  fill
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  loading={index === 0 ? "eager" : undefined}
+                  fetchPriority={index === 0 ? "high" : undefined}
+                  className="object-cover"
+                />
+              ) : (
+                // A campaign banner with no artwork: its text on the campaign colour block.
+                <span className="flex h-full flex-col justify-center gap-1 bg-campaign p-5 text-on-campaign md:p-6">
+                  <span className="font-display text-lg font-bold leading-tight md:text-2xl">{banner.title}</span>
+                  {banner.subtitle ? <span className="text-sm text-on-campaign/85 md:text-base">{banner.subtitle}</span> : null}
+                </span>
+              )}
             </Link>
           </li>
         ))}
@@ -77,10 +85,10 @@ export function BannerRow({ banners }: { banners: readonly Banner[] }) {
       {banners.length > 1 && (
         // Two banners fit side by side on desktop, so the controls are for phones (or for three and more).
         <div className={banners.length <= 2 ? "md:hidden" : undefined}>
-          <button type="button" aria-label={t("banners.prev")} onClick={() => goTo(active - 1)} className="absolute left-6 top-[calc(50%-0.75rem)] hidden size-9 -translate-y-1/2 items-center justify-center rounded-full bg-surface/90 text-ink shadow-md opacity-0 transition-opacity focus-visible:opacity-100 group-hover/carousel:opacity-100 md:flex">
+          <button type="button" aria-label={t("banners.prev")} onClick={() => goTo(active - 1)} className="absolute left-6 top-[calc(50%-0.75rem)] hidden size-9 -translate-y-1/2 items-center justify-center rounded-full bg-surface/90 text-ink shadow-raised opacity-0 transition-opacity focus-visible:opacity-100 group-hover/carousel:opacity-100 md:flex">
             <ChevronLeft size={20} aria-hidden="true" />
           </button>
-          <button type="button" aria-label={t("banners.next")} onClick={() => goTo(active + 1)} className="absolute right-6 top-[calc(50%-0.75rem)] hidden size-9 -translate-y-1/2 items-center justify-center rounded-full bg-surface/90 text-ink shadow-md opacity-0 transition-opacity focus-visible:opacity-100 group-hover/carousel:opacity-100 md:flex">
+          <button type="button" aria-label={t("banners.next")} onClick={() => goTo(active + 1)} className="absolute right-6 top-[calc(50%-0.75rem)] hidden size-9 -translate-y-1/2 items-center justify-center rounded-full bg-surface/90 text-ink shadow-raised opacity-0 transition-opacity focus-visible:opacity-100 group-hover/carousel:opacity-100 md:flex">
             <ChevronRight size={20} aria-hidden="true" />
           </button>
           <div className="mt-3 flex justify-center gap-1.5">

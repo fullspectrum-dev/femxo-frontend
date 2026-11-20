@@ -74,7 +74,8 @@ export const ProductDetail = ProductSummary.extend({
 });
 export type ProductDetail = z.infer<typeof ProductDetail>;
 
-export const Banner = z.object({ id: z.string(), title: z.string(), subtitle: z.string(), image: z.string(), href: z.string() });
+/** An offer on the home page. Campaign banners may be text only (no image) and need no subtitle. */
+export const Banner = z.object({ id: z.string(), title: z.string(), subtitle: z.string().optional(), image: z.string().optional(), href: z.string() });
 export type Banner = z.infer<typeof Banner>;
 
 export const HomeContent = z.object({

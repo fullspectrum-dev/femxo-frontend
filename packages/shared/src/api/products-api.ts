@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { HomeLayout } from "../contracts/campaign";
 import { Availability, Brand, Category, HomeContent, ProductDetail, ProductSummary } from "../contracts/catalog";
 import { page } from "../contracts/common";
 import { Review, ReviewEligibility, ReviewList, type ReviewInput } from "../contracts/commerce";
@@ -28,6 +29,8 @@ export function toQueryParams(input: SearchQueryInput): Record<string, QueryValu
 export function createProductsApi(adapter: ApiAdapter) {
   return {
     home: () => request(adapter, { method: "GET", path: "/storefront/home" }, HomeContent),
+    /** The live campaigns' layout (ADR 0022), or null: then the usual home page shows. */
+    campaign: (pincode?: string) => request(adapter, { method: "GET", path: "/storefront/campaign", query: pincode ? { pincode } : undefined }, HomeLayout.nullable()),
     categories: () => request(adapter, { method: "GET", path: "/catalog/categories" }, z.array(Category)),
     brands: () => request(adapter, { method: "GET", path: "/catalog/brands" }, z.array(Brand)),
     list: (input: SearchQueryInput = {}) =>

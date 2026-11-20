@@ -28,6 +28,14 @@
   --color-gold-soft: #fff4dc;
   --color-on-gold: #3a2205;
 
+  /* Campaign theme (ADR 0022): a colour block with white text (hero, text banners) and a soft strip with dark text.
+     Everyday is the brand. Each preset below overrides these four inside [data-campaign]; every pair is AA-checked by
+     apps/web-customer/src/features/campaign/theme-contrast.test.ts. */
+  --color-campaign: #6c35a5;
+  --color-on-campaign: #ffffff;
+  --color-campaign-soft: #f1eafa;
+  --color-on-campaign-soft: #3d1d63;
+
   /* Text and surfaces: a cool, near-white page so product photos and prices lead */
   --color-ink: #14101c;
   --color-ink-muted: #5b5568;
@@ -126,3 +134,22 @@
   --shadow-raised: 0 12px 32px -12px rgb(0 0 0 / 0.7);
   --shadow-float: 0 16px 40px -12px rgb(0 0 0 / 0.8);
 }
+
+/*
+ * Campaign presets (ADR 0022). The block colour keeps white text in light and dark, like `brand`, so it
+ * stays the same in both; the soft strip flips to a dark tint with light text in dark mode.
+ */
+[data-campaign="diwali"] { --color-campaign: #8a2c0d; --color-campaign-soft: #fff1d6; --color-on-campaign-soft: #6b2a00; }
+[data-campaign="holi"] { --color-campaign: #a3196e; --color-campaign-soft: #fde7f3; --color-on-campaign-soft: #7a1553; }
+[data-campaign="summer"] { --color-campaign: #0b5c8a; --color-campaign-soft: #e3f2fb; --color-on-campaign-soft: #08476b; }
+[data-campaign="chhath"] { --color-campaign: #9a3412; --color-campaign-soft: #ffedd5; --color-on-campaign-soft: #7c2d12; }
+[data-campaign="monsoon"] { --color-campaign: #14633f; --color-campaign-soft: #e3f6ec; --color-on-campaign-soft: #0e4d31; }
+[data-campaign="wedding"] { --color-campaign: #8f1d3a; --color-campaign-soft: #fdecef; --color-on-campaign-soft: #6e1630; }
+
+.dark { --color-campaign-soft: #2b1b40; --color-on-campaign-soft: #e9dcfb; }
+.dark [data-campaign="diwali"] { --color-campaign-soft: #3a1a0c; --color-on-campaign-soft: #ffd9a8; }
+.dark [data-campaign="holi"] { --color-campaign-soft: #3d1230; --color-on-campaign-soft: #ffc2e6; }
+.dark [data-campaign="summer"] { --color-campaign-soft: #0e2a3d; --color-on-campaign-soft: #b3dcf5; }
+.dark [data-campaign="chhath"] { --color-campaign-soft: #3b1d10; --color-on-campaign-soft: #ffcfa3; }
+.dark [data-campaign="monsoon"] { --color-campaign-soft: #123324; --color-on-campaign-soft: #a8e8c8; }
+.dark [data-campaign="wedding"] { --color-campaign-soft: #3d1220; --color-on-campaign-soft: #ffc4d2; }
