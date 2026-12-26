@@ -6,7 +6,7 @@ demo data: every screen reads femxo-backend.
 
 | Package | What it is |
 |---|---|
-| `apps/web` | The website, staff sign-in, account page and the admin panel (Next.js, port 3001) |
+| `apps/web` | The website, staff sign-in, account page and the admin panel (Next.js, port 3000) |
 | `apps/web-customer` | The customer storefront (Next.js, port 3002) |
 | `packages/shared` | Storefront API contracts, clients, and the adapters (http, and the `/store/v1` catalog mapper) |
 | `packages/ui` | Storefront design tokens and components |
@@ -14,23 +14,39 @@ demo data: every screen reads femxo-backend.
 ## Requirements and local setup
 
 - Node.js 24.15 or later, pnpm 11.20.
-- femxo-backend running (default `http://localhost:3000`).
+- femxo-backend running (default `http://localhost:8000`).
 
 ```powershell
 pnpm install
 Copy-Item apps/web/.env.example apps/web/.env.local
-pnpm dev          # website + admin on 3001, storefront on 3002
+Copy-Item apps/web-customer/.env.example apps/web-customer/.env.local
+npm run dev       # website + admin on 3000, storefront on 3002
 ```
 
 ## Configuration
 
 | Variable | Used by | Purpose |
 |---|---|---|
-| `FEMXO_API_ORIGIN` | both, build time | Where femxo-backend runs. Both sites forward their API calls there, so the refresh cookie (`Path=/auth`, `SameSite=Strict`) works same-origin. Default `http://localhost:3000`. |
+| `FEMXO_API_ORIGIN` | both, build time | Where femxo-backend runs. Both sites forward their API calls there, so the refresh cookie (`Path=/auth`, `SameSite=Strict`) works same-origin. Required for production builds; `http://localhost:8000` in development. The storefront also reads it at run time. |
 | `NEXT_PUBLIC_API_BASE_URL` | both, build time | Optional. Call the API origin directly (must be the same site, and listed in the API's `CORS_ORIGINS`). |
-| `NEXT_PUBLIC_STORE_URL` | `apps/web` | Where the storefront runs; the landing page's "Customer sign in" links there. |
+| `NEXT_PUBLIC_STORE_URL` | `apps/web`, build time | Where the storefront runs; the landing page's "Customer sign in" links there. |
+| `FEMXO_IMAGE_ORIGIN` | both, build and run time | Where uploaded images are served from (the backend's `S3_PUBLIC_BASE_URL` origin). Without it product pictures are blocked. |
+| `FEMXO_UPLOAD_ORIGIN` | `apps/web`, run time | S3 bucket origins the browser uploads to (space- or comma-separated). Without it image and KYC uploads are blocked. |
+| `NEXT_PUBLIC_SITE_URL` | `apps/web-customer`, build time | Public address of the storefront: canonical links, sitemap, JSON-LD. |
+| `NEXT_PUBLIC_ALLOW_INDEXING` | `apps/web-customer`, build time | `true` only in production; otherwise search engines are told to stay out. |
+| `CSP_REPORT_ONLY` | both, run time | `true` reports Content-Security-Policy violations instead of blocking. For debugging only. |
 
 `NEXT_PUBLIC_*` values are baked into the build. Never put secrets in them.
+
+## Deployment
+
+Each site deploys on its own: as a Vercel project (root directory `apps/web` or `apps/web-customer`) or as a Docker image from the
+one `Dockerfile`; its header has the build command for each. Rewrites and `NEXT_PUBLIC_*` are baked in, so build one image per environment.
+
+1. Set the variables above. `FEMXO_API_ORIGIN`, `FEMXO_IMAGE_ORIGIN` and `FEMXO_UPLOAD_ORIGIN` are the ones that break pages when wrong.
+2. In the backend, allow both sites' origins in the S3 buckets' CORS rules (browser uploads) and leave `CUSTOMER_OTP_DEV_CODE` and `INTEGRATIONS_FAKE` unset.
+3. Deploy, then check `/healthz` (answers `ok`; it does not test the backend), a staff sign-in, and one storefront order.
+4. To roll back, redeploy the previous image or Vercel deployment. The sites keep no state of their own.
 
 ## Admin panel (`/admin`)
 
@@ -57,9 +73,8 @@ that talks to the API. A module whose backend route does not exist shows
 | Commission plans | `/commission/plans`, `/commission/versions` |
 | Company Overview | `/cms/admin/sections` |
 | Notification bell | `/notifications` |
-
-Not available yet (no backend route): security events, audit log, integrations,
-notification deliveries.
+| Audit log, Security events, Integrations | `/admin/audit-logs`, `/admin/security-events`, `/admin/integrations` |
+| Notification deliveries | `/notifications/deliveries` |
 
 The admin panel's design rules are in `design-system/femxo/pages/admin.md`.
 
@@ -88,5 +103,6 @@ Customer sign-in is a mobile OTP. For local work the backend has a fixed code, s
 pnpm typecheck
 pnpm lint
 pnpm test                         # unit tests
-pnpm test:e2e                     # admin against a running backend (see apps/web/e2e)
+pnpm test:e2e                     # both sites on production builds, backend mocked (needs no API)
+pnpm --filter @femxo/web-customer test:e2e:real   # storefront against a running backend
 ```

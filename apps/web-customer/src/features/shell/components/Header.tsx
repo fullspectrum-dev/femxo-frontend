@@ -16,12 +16,12 @@ const linkClasses =
 /**
  * Site header on the brand band: logo, delivery area, search, Prime, account
  * and cart. On phones Prime and account move to the bottom bar and search
- * takes its own full-width row, the first thing under the thumb.
+ * takes its own full-width row, the first thing under the thumb; it joins the top row from lg, where it has room.
  */
 export function Header() {
   return (
     <header className="sticky top-0 z-30 bg-primary-deep text-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 md:flex-nowrap md:gap-x-5">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 md:gap-x-5 lg:flex-nowrap">
         <Link href="/" aria-label={t("shell.header.home")} className="flex h-11 flex-none items-center gap-2 rounded-control focus-visible:outline-2 focus-visible:outline-gold">
           {/* Shown 32px tall: ask for a small file, not the 390px original. */}
           <Image src="/images/femxo-mark-white.png" alt="" width={390} height={570} sizes="24px" priority className="h-8 w-auto" />
@@ -33,7 +33,7 @@ export function Header() {
         <DeliveryChip onBrand className="order-2 max-w-[9.5rem] md:order-none md:max-w-[12rem]" />
 
         {/* The form is a plain GET: search works before JavaScript loads, and suggestions arrive on top of it. */}
-        <div className="order-last w-full md:order-none md:flex-1">
+        <div className="order-last w-full lg:order-none lg:min-w-0 lg:flex-1">
           <Suspense fallback={<SearchField form />}>
             <HeaderSearch />
           </Suspense>

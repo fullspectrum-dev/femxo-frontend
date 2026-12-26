@@ -109,20 +109,6 @@ export function ChartTooltip({
   );
 }
 
-/** Legend entry: a line key for line series, a box for bars / areas. */
-export function LegendKey({ color, label, mark = "line" }: { color: string; label: string; mark?: "line" | "box" }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] fx-muted">
-      <span
-        className={mark === "box" ? "h-2.5 w-2.5 rounded-[3px]" : "h-[3px] w-3.5 rounded-full"}
-        style={{ background: color }}
-        aria-hidden="true"
-      />
-      {label}
-    </span>
-  );
-}
-
 /** Arrow keys move a highlighted index (keyboard twin of hover). */
 export function stepIndex(key: string, current: number | null, count: number) {
   if (key === "ArrowRight") return current === null ? 0 : Math.min(count - 1, current + 1);

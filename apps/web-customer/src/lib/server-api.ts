@@ -10,7 +10,7 @@ let shared: ApiAdapter | undefined;
 // build worker call, instead of each call walking the whole category tree again. Safe to share because the
 // public catalog carries no shopper data.
 const adapter = (): ApiAdapter =>
-  (shared ??= createStoreAdapter(createHttpAdapter({ baseUrl: (process.env.FEMXO_API_ORIGIN ?? "http://localhost:3000").replace(/\/$/, "") })));
+  (shared ??= createStoreAdapter(createHttpAdapter({ baseUrl: (process.env.FEMXO_API_ORIGIN ?? "http://localhost:8000").replace(/\/$/, "") })));
 
 export const serverProducts = () => createProductsApi(adapter());
 export const serverSearch = () => createSearchApi(adapter());

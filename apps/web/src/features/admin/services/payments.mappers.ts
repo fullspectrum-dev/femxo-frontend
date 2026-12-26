@@ -264,8 +264,6 @@ export interface PaymentFilter {
   maxPaise?: number;
 }
 
-export const hasClientFilter = (f: PaymentFilter) => Boolean(f.needle || f.from || f.to || f.minPaise !== undefined || f.maxPaise !== undefined);
-
 export function matchesPayment(p: ApiPayment, f: PaymentFilter): boolean {
   if (f.needle) {
     const haystack = [p.id, p.reference, p.providerOrderId, p.providerPaymentId, p.customerId, p.orderId].filter(Boolean).join(" ").toLowerCase();

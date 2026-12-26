@@ -70,6 +70,17 @@ export const en = {
   "offline.message": "Check your connection. Pages you've already opened still work, and we'll reconnect on our own.",
   "offline.retry": "Try again",
   "offline.home": "Back to the store",
+  // Campaigns (ADR 0022): coupon chips and flash deals on the home page
+  "campaign.coupon.title": "Offers for you",
+  "campaign.coupon.percentOff": "{percent}% off",
+  "campaign.coupon.upTo": "up to {amount}",
+  "campaign.coupon.amountOff": "{amount} off",
+  "campaign.coupon.minOrder": "on orders above {amount}",
+  "campaign.coupon.primeOnly": "Prime members only",
+  "campaign.coupon.copy": "Copy coupon code {code}",
+  "campaign.coupon.copied": "Copied {code}. Apply it at checkout.",
+  "campaign.coupon.copyFailed": "Couldn't copy. The code is {code}.",
+  "campaign.flash.endsIn": "Ends in",
 } as const;
 
 export type MessageKey = keyof typeof en;

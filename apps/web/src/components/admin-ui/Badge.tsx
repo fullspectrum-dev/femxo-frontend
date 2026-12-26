@@ -92,10 +92,6 @@ export function isStatusKey(value: string): value is StatusKey {
   return Object.hasOwn(STATUS_META, value);
 }
 
-export function statusLabel(status: StatusKey) {
-  return STATUS_META[status].label;
-}
-
 export function Badge({
   tone = "neutral",
   plain,

@@ -1,4 +1,4 @@
-export { Badge, STATUS_META, StatusBadge, isStatusKey, statusLabel } from "./Badge";
+export { Badge, STATUS_META, StatusBadge, isStatusKey } from "./Badge";
 export type { BadgeTone, StatusKey } from "./Badge";
 export { Button } from "./Button";
 export type { ButtonProps, ButtonSize, ButtonVariant } from "./Button";
@@ -8,7 +8,7 @@ export { ConfirmActionDialog } from "./ConfirmActionDialog";
 export type { ConfirmKind } from "./ConfirmActionDialog";
 export { DataTable } from "./DataTable";
 export type { Column, SortDirection, SortState, StatusOption, TableState } from "./DataTable";
-export { Checkbox, FormField, SelectInput, TextArea, TextInput, Toggle } from "./FormField";
+export { Checkbox, FormField, SelectInput, TextArea, TextInput } from "./FormField";
 export { Dialog, Drawer } from "./Overlay";
 export { PageHeader } from "./PageHeader";
 export { AccessDenied, EmptyState, ErrorState, LoadingSkeleton } from "./States";

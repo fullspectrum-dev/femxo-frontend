@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button, FormField, SelectInput, TextInput, useToast } from "@/components/admin-ui";
 import { AuthApiError } from "@/features/auth/services/auth-client";
-import { api, idempotencyKey } from "@/lib/api";
+import { api, once, postOnce, withOutcome } from "@/lib/api";
 import type { RecordRow } from "../../data/records";
 import { variantInfo, variantTitle } from "../../services/lookups";
 import { usePanel } from "../../shell/PanelContext";
@@ -38,7 +38,7 @@ const ACTIONS = {
 type ActionKey = keyof typeof ACTIONS;
 
 const messageOf = (error: unknown) =>
-  error instanceof AuthApiError && error.message ? `${error.message.replace(/\.$/, "")}. Nothing was changed.` : "Couldn't save. Nothing was changed.";
+  withOutcome(error instanceof AuthApiError && error.message ? error.message : "Couldn't save", error);
 
 function ItemAction({ orderId, line, onDone }: { orderId: string; line: Line; onDone: () => void }) {
   const toast = useToast();
@@ -54,10 +54,9 @@ function ItemAction({ orderId, line, onDone }: { orderId: string; line: Line; on
   async function run() {
     setBusy(true);
     try {
-      await api.post(
+      await postOnce(
         `/delivery/orders/${orderId}/items/${line.id}/${action}`,
-        { quantity: qty, ...(spec.reason ? { reason: reason.trim() } : {}) },
-        { "Idempotency-Key": idempotencyKey() }
+        { quantity: qty, ...(spec.reason ? { reason: reason.trim() } : {}) }
       );
       toast(`${spec.label}: ${qty} of ${line.title}.`);
       setQuantity("");
@@ -174,7 +173,10 @@ function CodPayments({ orderId, onDone }: { orderId: string; onDone: () => void 
               disabled={busy || !valid}
               onClick={() =>
                 void run(
-                  () => api.post(`/cod/orders/${orderId}/online-payments`, { amountPaise: paise, reference: reference.trim(), collectionKey: idempotencyKey() }),
+                  () =>
+                    once(`online-payment ${orderId} ${paise} ${reference.trim()}`, (collectionKey) =>
+                      api.post(`/cod/orders/${orderId}/online-payments`, { amountPaise: paise, reference: reference.trim(), collectionKey })
+                    ),
                   `Online payment of ${inr(paise)} recorded.`
                 )
               }
@@ -214,7 +216,7 @@ function IssueInvoice({ orderId, shipping, onDone }: { orderId: string; shipping
   async function issue() {
     setBusy(true);
     try {
-      await api.post(
+      await postOnce(
         "/billing/invoices",
         {
           orderId,
@@ -227,8 +229,7 @@ function IssueInvoice({ orderId, shipping, onDone }: { orderId: string; shipping
             gstin: buyer.gstin.trim() ? buyer.gstin.trim().toUpperCase() : null,
             phone: /^[6-9]\d{9}$/.test(buyer.phone) ? buyer.phone : null,
           },
-        },
-        { "Idempotency-Key": idempotencyKey() }
+        }
       );
       toast("Tax invoice issued. It is under Billing & Invoices.");
       setOpen(false);

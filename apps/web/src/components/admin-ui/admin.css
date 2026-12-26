@@ -68,16 +68,11 @@
   --fx-topbar-bg: rgba(255, 255, 255, 0.92);
   --fx-placeholder: #9a9bb0;
   --fx-disabled-text: #a3a4b5;
-  --fx-toggle-off: #e9e8f0;
   --fx-skeleton-a: #efedf5;
   --fx-skeleton-b: #f7f5fb;
   --fx-shelf-overlay: #e3d6f3;
   --fx-shelf-popover: #ece3f6;
   --fx-step-ring: #fff3db;
-  --fx-env-bg: #fff4dc;
-  --fx-env-border: #f5d595;
-  --fx-env-text: #6b4307;
-  --fx-proto-border: #f3d79c;
   /*
    * Data viz. `accent` is the series a chart is about, `muted` its context
    * (emphasis form). Categorical slots are in validated order (dataviz
@@ -142,16 +137,11 @@
   --fx-topbar-bg: rgba(20, 14, 32, 0.9);
   --fx-placeholder: #7d7992;
   --fx-disabled-text: #6f6b85;
-  --fx-toggle-off: #3a3250;
   --fx-skeleton-a: #241c35;
   --fx-skeleton-b: #2e2543;
   --fx-shelf-overlay: #08050f;
   --fx-shelf-popover: #08050f;
   --fx-step-ring: #3a2a0c;
-  --fx-env-bg: #3a2a0c;
-  --fx-env-border: #6b4c16;
-  --fx-env-text: #f2c069;
-  --fx-proto-border: #6b4c16;
   --fx-viz-accent: #a77be0;
   --fx-viz-muted: #5a4f74;
   --fx-viz-grid: #2a2340;
@@ -190,12 +180,6 @@
   line-height: 1.15;
   letter-spacing: -0.025em;
 }
-.fx-h2 {
-  font-weight: 650;
-  font-size: 20px;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-}
 .fx-card-title {
   font-weight: 650;
   font-size: 17px;
@@ -230,24 +214,6 @@
 }
 .fx-card-pad {
   padding: 20px;
-}
-
-.fx-chip-proto {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #ffd98a;
-  background: rgba(255, 196, 94, 0.14);
-  border: 1px solid rgba(255, 196, 94, 0.45);
-}
-.fx-chip-proto--light {
-  color: var(--fx-warning-text);
-  background: var(--fx-warning-bg);
-  border-color: var(--fx-proto-border);
 }
 
 /* ---------- Buttons ---------- */
@@ -362,16 +328,6 @@
 .fx-icon-btn:active {
   transform: translateY(2px);
   box-shadow: none;
-}
-.fx-icon-btn .fx-dot {
-  position: absolute;
-  top: 9px;
-  right: 10px;
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--fx-gold);
-  border: 2px solid var(--fx-surface);
 }
 
 /* ---------- Badges ---------- */
@@ -537,37 +493,6 @@ textarea.fx-input {
   margin-top: 1px;
   accent-color: var(--fx-primary);
   flex: none;
-}
-
-.fx-toggle {
-  position: relative;
-  width: 44px;
-  height: 24px;
-  border-radius: 999px;
-  border: 1px solid var(--fx-border-strong);
-  background: var(--fx-toggle-off);
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-  flex: none;
-}
-.fx-toggle::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(18, 7, 31, 0.25);
-  transition: transform 0.15s ease;
-}
-.fx-toggle[aria-checked="true"] {
-  background: var(--fx-primary);
-  border-color: var(--fx-primary-deep);
-}
-.fx-toggle[aria-checked="true"]::after {
-  transform: translateX(20px);
 }
 
 /* Segmented control (the dashboard's date range). */
@@ -1116,10 +1041,6 @@ textarea.fx-input {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
-.fx-sidebar-card--proto {
-  background: rgba(255, 196, 94, 0.08);
-  border-color: rgba(255, 196, 94, 0.3);
-}
 
 .fx-topbar {
   background: var(--fx-topbar-bg);
@@ -1161,27 +1082,6 @@ textarea.fx-input {
   background: var(--fx-surface);
   border: 1px solid var(--fx-border);
   color: var(--fx-text-2);
-}
-.fx-env-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 999px;
-  background: var(--fx-env-bg);
-  border: 1px solid var(--fx-env-border);
-  color: var(--fx-env-text);
-  font-size: 12.5px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.fx-env-pill::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--fx-warning);
 }
 
 .fx-popover {
@@ -1249,17 +1149,6 @@ textarea.fx-input {
 
 /* ---------- Dashboard ---------- */
 
-.fx-dash {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-}
-@media (min-width: 768px) {
-  .fx-dash {
-    gap: 20px;
-  }
-}
-
 /* Panels: a header row (title, description, legend / actions) and a body. */
 .fx-panel {
   display: flex;
@@ -1289,14 +1178,6 @@ textarea.fx-input {
   flex: 1;
   min-width: 0;
   padding: 16px 20px 20px;
-}
-
-/* The one number the dashboard leads with: same sans, proportional figures. */
-.fx-hero-figure {
-  font-size: clamp(36px, 4vw, 48px);
-  font-weight: 650;
-  line-height: 1;
-  letter-spacing: -0.035em;
 }
 
 /* KPI tile */
@@ -1386,88 +1267,6 @@ textarea.fx-input {
   padding: 9px 12px;
 }
 
-/* List rows that open a module. */
-.fx-row-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 52px;
-  padding-block: 8px;
-  border-radius: 10px;
-  transition: background-color 0.12s ease;
-}
-.fx-row-link:hover {
-  background: var(--fx-surface-hover);
-}
-.fx-count-pill {
-  display: inline-grid;
-  place-items: center;
-  min-width: 28px;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 650;
-  background: var(--fx-neutral-bg);
-  color: var(--fx-text);
-}
-.fx-tone-dot {
-  width: 8px;
-  height: 8px;
-  flex: none;
-  border-radius: 999px;
-}
-.fx-tone-dot--warning {
-  background: var(--fx-viz-warning);
-}
-.fx-tone-dot--error {
-  background: var(--fx-viz-critical);
-}
-.fx-tone-dot--info {
-  background: var(--fx-viz-accent);
-}
-
-.fx-spotlight {
-  padding: 14px;
-  border-radius: 12px;
-  background: var(--fx-lavender-surface);
-  border: 1px solid var(--fx-note-border);
-}
-
-.fx-activity {
-  display: grid;
-}
-.fx-activity li {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 10px 0;
-}
-/* The thread joining one avatar to the next. */
-.fx-activity li:not(:last-child)::before {
-  content: "";
-  position: absolute;
-  left: 15px;
-  top: 44px;
-  bottom: -6px;
-  width: 1px;
-  background: var(--fx-border);
-}
-.fx-avatar {
-  display: inline-grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  flex: none;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--fx-primary-text);
-  background: var(--fx-lavender-surface);
-  border: 1px solid var(--fx-note-border);
-}
-
 /* ---------- Charts ---------- */
 
 .fx-viz {
@@ -1486,12 +1285,6 @@ textarea.fx-input {
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
-.fx-viz-value {
-  fill: var(--fx-text);
-  font-size: 11px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
 .fx-viz-crosshair {
   stroke: var(--fx-viz-crosshair);
   stroke-width: 1;
@@ -1500,19 +1293,6 @@ textarea.fx-input {
 .fx-viz-ring {
   stroke: var(--fx-surface);
   stroke-width: 2;
-}
-.fx-viz-column {
-  fill: var(--fx-viz-muted);
-  transition: fill 0.12s ease;
-}
-.fx-viz-column--accent {
-  fill: var(--fx-viz-accent);
-}
-.fx-viz-column[data-active="true"] {
-  fill: var(--fx-primary-hover);
-}
-.dark .fx-viz-column[data-active="true"] {
-  fill: #c3a1ef;
 }
 
 .fx-viz-tooltip {
@@ -1561,37 +1341,6 @@ textarea.fx-input {
   border-radius: 0 4px 4px 0;
   background: var(--fx-viz-accent);
   transition: width 0.3s ease;
-}
-
-/* Stacked part-to-whole bar: segments split by a 2px surface gap. */
-.fx-stack {
-  display: flex;
-  gap: 2px;
-  height: 14px;
-  overflow: hidden;
-  border-radius: 4px;
-}
-.fx-stack-part {
-  min-width: 3px;
-  flex-basis: 0;
-  transition:
-    opacity 0.15s ease,
-    flex-grow 0.3s ease;
-}
-.fx-stack-part[data-dim="true"] {
-  opacity: 0.35;
-}
-.fx-legend-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 -8px;
-  padding: 7px 8px;
-  border-radius: 8px;
-  font-size: 13px;
-}
-.fx-legend-row--active {
-  background: var(--fx-surface-hover);
 }
 
 /* Sparkline in a KPI tile: history quiet, the latest step in the accent. */

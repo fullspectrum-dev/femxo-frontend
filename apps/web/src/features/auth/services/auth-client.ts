@@ -284,5 +284,3 @@ export function createAuthClient(transport: Transport) {
     },
   };
 }
-
-export type AuthClient = ReturnType<typeof createAuthClient>;

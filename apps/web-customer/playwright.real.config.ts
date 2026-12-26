@@ -5,7 +5,7 @@ import { defineConfig, devices } from "@playwright/test";
  * E2E against the REAL femxo-backend (not the stub). Run it with `pnpm --filter @femxo/web-customer test:e2e:real`.
  *
  * Needs a backend running locally (see docs/runbooks/checkout-local-setup.md in the backend repo, and the README's "Signing in locally"):
- *   - MongoDB (replica set), Redis and S3 up; the API on E2E_API_ORIGIN (default http://127.0.0.1:3000);
+ *   - MongoDB (replica set), Redis and S3 up; the API on E2E_API_ORIGIN (default http://127.0.0.1:8000);
  *   - CUSTOMER_OTP_DEV_CODE set on the API (default 123456; override with E2E_OTP_CODE) and the CUSTOMER_OTP_* rules set;
  *   - CHECKOUT_DEFAULT_WAREHOUSE_ID set, and stock in that warehouse, for checkout;
  *   - for the address and checkout specs: a pincode the backend knows and serves (territory import with a pincode column plus a Dealer
@@ -18,7 +18,7 @@ function freePort(): number {
 }
 process.env.E2E_PORT ||= String(freePort());
 const port = Number(process.env.E2E_PORT);
-const api = (process.env.E2E_API_ORIGIN ?? "http://127.0.0.1:3000").replace(/\/$/, "");
+const api = (process.env.E2E_API_ORIGIN ?? "http://127.0.0.1:8000").replace(/\/$/, "");
 const baseURL = `http://127.0.0.1:${port}`;
 const build = process.env.E2E_SKIP_BUILD ? "" : "pnpm exec next build && ";
 

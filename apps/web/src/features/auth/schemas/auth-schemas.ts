@@ -38,5 +38,4 @@ export function changePasswordSchema(isSuperAdmin: boolean) {
     });
 }
 
-export type LoginFormValues = z.input<typeof loginSchema>;
 export type ChangePasswordFormValues = z.infer<ReturnType<typeof changePasswordSchema>>;

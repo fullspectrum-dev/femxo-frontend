@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button, FormField, SelectInput, TextInput, useToast } from "@/components/admin-ui";
 import { AuthApiError } from "@/features/auth/services/auth-client";
-import { api, idempotencyKey } from "@/lib/api";
+import { postOnce, withOutcome } from "@/lib/api";
 import type { RecordRow } from "../../data/records";
 
 /*
@@ -26,7 +26,7 @@ const MOVES: readonly Move[] = [
 ];
 
 const messageOf = (error: unknown) =>
-  error instanceof AuthApiError && error.message ? `${error.message.replace(/\.$/, "")}. Nothing was changed.` : "Couldn't save. Nothing was changed.";
+  withOutcome(error instanceof AuthApiError && error.message ? error.message : "Couldn't save", error);
 
 export function StockMove({ row, onChanged }: { row: RecordRow; onChanged: () => void }) {
   const toast = useToast();
@@ -44,7 +44,7 @@ export function StockMove({ row, onChanged }: { row: RecordRow; onChanged: () =>
   async function save() {
     setBusy(true);
     try {
-      await api.post(
+      await postOnce(
         `/inventory/${move.path}`,
         {
           warehouseId: row.warehouseId,
@@ -55,8 +55,7 @@ export function StockMove({ row, onChanged }: { row: RecordRow; onChanged: () =>
           quantity: qty,
           reason: reason.trim(),
           ...(reference.trim() ? { reference: reference.trim() } : {}),
-        },
-        { "Idempotency-Key": idempotencyKey() }
+        }
       );
       toast(`${move.label}: ${qty} unit${qty === 1 ? "" : "s"} of ${row.product}. Posted to the stock ledger.`);
       setQuantity("");

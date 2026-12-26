@@ -1,5 +1,5 @@
 import dynamic from "next/dynamic";
-import { api, idempotencyKey } from "@/lib/api";
+import { api, idempotencyKey, postOnce } from "@/lib/api";
 import type { RecordRow } from "../data/records";
 import type { CreateSpec } from "../modules/types";
 import { userNames, variantInfo, variantTitle, warehouseNames } from "./lookups";
@@ -282,7 +282,7 @@ export const adjustmentsService: LiveService = {
       ...(kind === "stock-in" ? { ...optional("batchNo", text("batchNo").toUpperCase()), ...optional("expiryDate") } : {}),
     };
     const path = kind === "adjustment" ? "/inventory/adjustments" : `/inventory/${kind}`;
-    const res = await api.post<{ movement: { id?: string; movementId?: string } }>(path, body, { "Idempotency-Key": idempotencyKey() });
+    const res = await postOnce<{ movement: { id?: string; movementId?: string } }>(path, body);
     const label = Object.entries(MOVE_KINDS).find(([, k]) => k === kind)?.[0] ?? "Movement";
     return {
       id: res.movement.id ?? res.movement.movementId ?? idempotencyKey(),
@@ -298,7 +298,7 @@ export const adjustmentsService: LiveService = {
   },
   async transition(row, _actionKey, _to, context) {
     if (!row.movementId) throw new Error("Reload the ledger and try again.");
-    await api.post(`/inventory/movements/${row.movementId}/reverse`, { reason: context?.reason ?? "" }, { "Idempotency-Key": idempotencyKey() });
+    await postOnce(`/inventory/movements/${row.movementId}/reverse`, { reason: context?.reason ?? "" });
     return { ...row, reason: `Reversed: ${context?.reason ?? ""}` };
   },
 };

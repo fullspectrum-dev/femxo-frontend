@@ -87,9 +87,3 @@ export const approvalsService: LiveService = {
     return toRow(res.approval, await people());
   },
 };
-
-/** How many requests wait for a decision (the first page only, so "20+" when there are more). */
-export async function pendingApprovals(): Promise<{ count: number; more: boolean; overdue: number }> {
-  const res = await api.get<{ items: ApiApproval[]; nextCursor: string | null }>("/approvals", { status: "pending", limit: 100 });
-  return { count: res.items.length, more: res.nextCursor !== null, overdue: res.items.filter((a) => a.overdue).length };
-}

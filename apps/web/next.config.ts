@@ -10,7 +10,7 @@ if (process.env.NODE_ENV === "production" && !process.env.FEMXO_API_ORIGIN?.trim
   // Rewrites are baked at build time: a build without this would forward every API call to localhost.
   throw new Error("FEMXO_API_ORIGIN must be set for a production build (the API's address, e.g. https://api.femxo.in).");
 }
-const apiOrigin = (process.env.FEMXO_API_ORIGIN || "http://localhost:3000").replace(/\/$/, "");
+const apiOrigin = (process.env.FEMXO_API_ORIGIN || "http://localhost:8000").replace(/\/$/, "");
 
 // Every femxo-backend route group the admin panel calls. `/admin/dead-letters` is added separately: it
 // lives under the panel's own /admin pages, so only that exact path is forwarded.

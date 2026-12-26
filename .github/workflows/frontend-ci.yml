@@ -58,7 +58,7 @@ jobs:
         run: pnpm build
 
   e2e:
-    name: E2E smoke (staff app)
+    name: E2E smoke (both sites)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: check
@@ -85,7 +85,7 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm --filter @femxo/web exec playwright install --with-deps chromium
 
-      # Builds into .next-e2e and serves it with `next start`; the backend is mocked in the specs.
+      # Each app builds into .next-e2e and serves it with `next start`; the backend is mocked or stubbed.
       - name: E2E smoke
         run: pnpm test:e2e
 
@@ -94,5 +94,30 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: apps/web/playwright-report
+          path: apps/*/playwright-report
           retention-days: 7
+
+  docker:
+    name: Docker image (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: check
+    strategy:
+      matrix:
+        include:
+          - { app: web, port: 3001 }
+          - { app: web-customer, port: 3002 }
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build
+        run: >
+          docker build -t femxo-ci
+          --build-arg APP=${{ matrix.app }} --build-arg PORT=${{ matrix.port }}
+          --build-arg FEMXO_API_ORIGIN=https://api.example.invalid .
+
+      - name: Start and check health
+        run: |
+          docker run -d --name app -p ${{ matrix.port }}:${{ matrix.port }} femxo-ci
+          curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:${{ matrix.port }}/healthz || { docker logs app; exit 1; }

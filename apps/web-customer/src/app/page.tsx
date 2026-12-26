@@ -6,7 +6,9 @@ import { ErrorState, buttonClasses } from "@femxo/ui";
 import { BannerRow } from "@/features/catalog/components/BannerRow";
 import { CategoryTiles } from "@/features/catalog/components/CategoryTiles";
 import { ProductRail } from "@/features/catalog/components/ProductRail";
-import type { Category, ProductSummary } from "@femxo/shared/contracts";
+import { isEmptyLayout } from "@femxo/shared/contracts";
+import type { Category, HomeLayout, Placement, ProductSummary } from "@femxo/shared/contracts";
+import { CampaignPlacements, ThemeStrip } from "@/features/campaign/components/Placements";
 import { STORE_BANNERS } from "@femxo/shared/api";
 import { serverProducts, serverSearch } from "@/lib/server-api";
 import { t } from "@/i18n";
@@ -37,8 +39,23 @@ async function getHome() {
 // Blocking on purpose: when the catalog can't be reached the answer is short-lived, so it is read per visit instead of at build time.
 export const instant = false;
 
+/**
+ * The live campaigns' layout, kept for seconds only, apart from the slower catalogue content: so a campaign starts at
+ * 00:00 IST, not when the home content next refreshes. Null (no campaign, or not reachable): the usual home page.
+ */
+async function getCampaign(): Promise<HomeLayout | null> {
+  "use cache";
+  cacheLife("seconds");
+  try {
+    const layout = await serverProducts().campaign();
+    return layout && !isEmptyLayout(layout) ? layout : null;
+  } catch {
+    return null;
+  }
+}
+
 export default async function HomePage() {
-  const home = await getHome();
+  const [home, campaign] = await Promise.all([getHome(), getCampaign()]);
   if (!home) {
     return (
       <>
@@ -51,12 +68,14 @@ export default async function HomePage() {
       </>
     );
   }
-  return (
+  const page = (
     <>
+      {campaign?.strip ? <ThemeStrip strip={campaign.strip} /> : null}
       <h1 className="sr-only">{t("home.title")}</h1>
-      <HomeHero />
+      <HomeHero hero={campaign?.hero?.type === "hero" ? campaign.hero : null} />
       <ValueStrip />
       <CategoryTiles categories={home.featuredCategories} />
+      {campaign ? <CampaignPlacements layout={campaign} /> : null}
       <ProductRail title={t("home.deals")} products={home.deals} seeAllHref="/search?sort=discount" />
       {home.departments.slice(0, 2).map((d) => (
         <DepartmentSection key={d.department.id} {...d} />
@@ -68,25 +87,51 @@ export default async function HomePage() {
       <ProductRail title={t("home.primePicks")} products={home.primePicks} seeAllHref="/search?prime=true" />
     </>
   );
+  // `display: contents` adds no box: the page lays out exactly as without a campaign, only the colour variables change.
+  return campaign ? (
+    <div data-campaign={campaign.theme} className="contents">
+      {page}
+    </div>
+  ) : (
+    page
+  );
 }
 
-/** The opening of the home page: two flat colour blocks, one job each (shop, or join Prime). */
-function HomeHero() {
+/**
+ * The opening of the home page: two flat colour blocks, one job each (shop, or join Prime). A live campaign's hero
+ * takes the first block, on the campaign colour; with none, it is the store's own.
+ */
+function HomeHero({ hero }: { hero?: Extract<Placement, { type: "hero" }> | null }) {
   return (
     <section aria-labelledby="hero-title" className="mx-auto grid w-full max-w-7xl gap-3 px-4 pt-4 md:grid-cols-[1.6fr_1fr]">
-      <div className="flex flex-col justify-between gap-4 rounded-card bg-brand p-5 text-white md:gap-6 md:p-8">
-        <div className="grid gap-2">
-          <p className="hidden font-display text-sm font-medium text-white/80 md:block">Femxo store</p>
-          <h2 id="hero-title" className="max-w-md font-display text-2xl font-bold leading-[1.1] tracking-tight md:text-5xl">
-            Daily needs, delivered across Bihar.
-          </h2>
-          <p className="hidden max-w-md text-base text-white/85 md:block">Staples, spices, snacks and home care at honest prices.</p>
+      {hero ? (
+        <div className="flex flex-col justify-between gap-4 rounded-card bg-campaign p-5 text-on-campaign md:gap-6 md:p-8" data-testid="campaign-hero">
+          <div className="grid gap-2">
+            <h2 id="hero-title" className="max-w-md font-display text-2xl font-bold leading-[1.1] tracking-tight md:text-5xl">
+              {hero.title}
+            </h2>
+            {hero.subtitle ? <p className="hidden max-w-md text-base text-on-campaign/85 md:block">{hero.subtitle}</p> : null}
+          </div>
+          <Link href={hero.cta.href} className={buttonClasses({ variant: "gold", size: "md", className: "w-max md:h-13 md:px-6 md:text-base" })}>
+            {hero.cta.label}
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
         </div>
-        <Link href="/search?sort=discount" className={buttonClasses({ variant: "gold", size: "md", className: "w-max md:h-13 md:px-6 md:text-base" })}>
-          Shop today&apos;s deals
-          <ArrowRight size={18} aria-hidden="true" />
-        </Link>
-      </div>
+      ) : (
+        <div className="flex flex-col justify-between gap-4 rounded-card bg-brand p-5 text-white md:gap-6 md:p-8">
+          <div className="grid gap-2">
+            <p className="hidden font-display text-sm font-medium text-white/80 md:block">Femxo store</p>
+            <h2 id="hero-title" className="max-w-md font-display text-2xl font-bold leading-[1.1] tracking-tight md:text-5xl">
+              Daily needs, delivered across Bihar.
+            </h2>
+            <p className="hidden max-w-md text-base text-white/85 md:block">Staples, spices, snacks and home care at honest prices.</p>
+          </div>
+          <Link href="/search?sort=discount" className={buttonClasses({ variant: "gold", size: "md", className: "w-max md:h-13 md:px-6 md:text-base" })}>
+            Shop today&apos;s deals
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        </div>
+      )}
       <Link
         href="/prime"
         className="group flex items-center gap-3 rounded-card bg-gold px-4 py-3 text-on-gold transition-[filter] duration-150 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:flex-col md:items-start md:justify-between md:gap-4 md:p-8"

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { PANELS, ROLE_PANEL_ORDER, panelModules } from "@/features/admin/panels";
 import { config, proxy } from "./proxy";
 
-const run = (path: string) => proxy(new NextRequest(new URL(path, "http://localhost:3001")));
+const run = (path: string) => proxy(new NextRequest(new URL(path, "http://localhost:3000")));
 const rewrittenTo = (res: Response) => res.headers.get("x-middleware-rewrite");
 const passes = (res: Response) => res.headers.get("x-middleware-next") === "1" && !rewrittenTo(res);
 

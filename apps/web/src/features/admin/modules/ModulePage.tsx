@@ -19,6 +19,7 @@ import {
 import type { Column, SortState } from "@/components/admin-ui";
 import { applyAction, forMode, hasBackend, listRecords } from "../data/api";
 import type { Page } from "../data/api";
+import { withOutcome } from "@/lib/api";
 import { describeError } from "../data/error-messages";
 import type { RecordRow } from "../data/records";
 import { CreateDialog, EditDialog } from "./CreateDialog";
@@ -223,7 +224,7 @@ function ViewPanel({
       setReload((n) => n + 1);
       toast(action.toast(updated));
     } catch (error) {
-      toast(`${describeError(error, "Couldn't apply the action.").replace(/\.$/, "")}. Nothing was changed.`, "error");
+      toast(withOutcome(describeError(error, "Couldn't apply the action."), error), "error");
       setReload((n) => n + 1);
     } finally {
       setBusy(false);

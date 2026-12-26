@@ -8,7 +8,7 @@ export { PasswordInput } from "./components/PasswordInput";
 export { RequireSession } from "./components/RequireSession";
 export { authApi } from "./services/auth-api";
 export { AuthApiError, createAuthClient, isAuthError } from "./services/auth-client";
-export type { AuthClient, Transport, TransportRequest, TransportResponse } from "./services/auth-client";
+export type { Transport, TransportRequest, TransportResponse } from "./services/auth-client";
 export { reportAuthFailure } from "./services/auth-monitoring";
 export * from "./schemas/auth-schemas";
 export * from "./types/auth";

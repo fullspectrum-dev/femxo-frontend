@@ -83,14 +83,6 @@ const config: Config = {
         "gradient-mesh": "radial-gradient(at 40% 20%, hsla(272,51%,43%,0.2) 0px, transparent 50%), radial-gradient(at 80% 0%, hsla(39,100%,68%,0.12) 0px, transparent 50%), radial-gradient(at 0% 50%, hsla(272,51%,43%,0.14) 0px, transparent 50%)",
       },
       keyframes: {
-        "accordion-down": {
-          from: { height: "0" },
-          to: { height: "var(--radix-accordion-content-height)" },
-        },
-        "accordion-up": {
-          from: { height: "var(--radix-accordion-content-height)" },
-          to: { height: "0" },
-        },
         "float": {
           "0%, 100%": { transform: "translateY(0px)" },
           "50%": { transform: "translateY(-20px)" },
@@ -105,8 +97,6 @@ const config: Config = {
         },
       },
       animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
         "float": "float 6s ease-in-out infinite",
         "shimmer": "shimmer 2s linear infinite",
         "marquee": "marquee 30s linear infinite",

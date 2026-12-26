@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Badge, Button, FormField, TextInput, useToast } from "@/components/admin-ui";
 import { AuthApiError } from "@/features/auth/services/auth-client";
-import { api, idempotencyKey } from "@/lib/api";
+import { api, postOnce } from "@/lib/api";
 import type { RecordRow } from "../../data/records";
 import { formatDateTime } from "../../format";
 import { sha256Base64 } from "../../services/products.service";
@@ -223,7 +223,7 @@ function BankPanel({ ownerType, ownerId }: { ownerType: OwnerType; ownerId: stri
     if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(form.ifsc)) return toast("IFSC looks like SBIN0001234.", "error");
     setBusy(true);
     try {
-      await api.post("/finance/payout-accounts", { ownerType, ownerId, holderName: form.holderName.trim(), accountNumber, ifsc: form.ifsc }, { "Idempotency-Key": idempotencyKey() });
+      await postOnce("/finance/payout-accounts", { ownerType, ownerId, holderName: form.holderName.trim(), accountNumber, ifsc: form.ifsc });
       setForm({ holderName: "", accountNumber: "", confirm: "", ifsc: "" });
       setOpen(false);
       toast("Bank account sent for approval. Payouts start after approval and the safety hold.");

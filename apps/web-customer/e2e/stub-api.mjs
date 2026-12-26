@@ -4,7 +4,8 @@
 // see the plain shell. With the cookie `fx_rt=1` (the specs set it) the customer is signed in, and the commerce routes behave like
 // femxo-backend's /store/v1 (ADR 0020, 0021): a revisioned cart that prices on the server, addresses, checkout with Idempotency-Key and
 // cartRev, Razorpay-shaped online payments (verify + poll), orders with a timeline, cancelling, Prime plans.
-// POST /__reset starts over; POST /__control tunes a scenario (prices, capture, availableQty, capturePending).
+// POST /__reset starts over; POST /__control tunes a scenario (prices, capture, availableQty, capturePending); POST /__campaign
+// picks the home layout ({ name: "none" | "missing" | "diwali" }).
 import http from "node:http";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -40,6 +41,29 @@ function reset() {
   for (const p of PRODUCTS) for (const v of p.variants) v.availableQty = v.id === "v1" ? 5 : 10;
 }
 reset();
+
+// GET /store/v1/home (ADR 0022). Kept apart from S, so the commerce specs' /__reset can't switch it mid-test; set by POST /__campaign.
+// "none": the backend's answer with no live campaign; "missing": a backend without the route (404); "diwali": a live campaign.
+let campaign = "none";
+const HOURS = (h) => new Date(Date.now() + h * 3_600_000).toISOString();
+function homeLayout() {
+  const base = { theme: "everyday", strip: null, hero: null, placements: [], serverTime: NOW(), freeDeliveryThresholdPaise: null, eta: null };
+  if (campaign !== "diwali") return base;
+  const tag = (id, position, audience = "all") => ({ id, campaign: "diwali-2026", audience, position });
+  const curated = (productIds) => ({ key: "picks", title: "Picks", source: { kind: "curated", productIds } });
+  return {
+    ...base,
+    theme: "diwali",
+    strip: { text: "Diwali Dhamaka: festive prices till 21 Oct", href: "/search?sort=discount" },
+    hero: { ...tag("hero", 0), type: "hero", title: "Light up your Diwali", subtitle: "Sweets, dry fruits and pooja needs", cta: { label: "Shop Diwali", href: "/c/staples" } },
+    placements: [
+      { ...tag("coupons", 1), type: "coupon_strip", coupons: [{ id: "k1", code: "DIWALI10", kind: "percent", percentBp: 1000, fixedPaise: null, maxDiscountPaise: 10000, minOrderPaise: 50000, validUntil: HOURS(72), primeOnly: false }] },
+      { ...tag("flash", 2), type: "flash_deal", title: "Diwali flash deal", endsAt: HOURS(2), collection: curated(["p2"]) },
+      { ...tag("rail", 3), type: "collection_rail", title: "Festive staples", collection: curated(["p1", "missing", "p2"]) },
+      { ...tag("prime-rail", 4, "prime"), type: "collection_rail", title: "Prime Diwali picks", collection: curated(["p1"]) },
+    ],
+  };
+}
 
 const json = (res, status, body) => {
   res.writeHead(status, { "content-type": "application/json" });
@@ -123,6 +147,10 @@ async function handle(req, res) {
     if (b.capturePending) for (const o of S.orders) if (o.status === "pending_payment") settle(o);
     return json(res, 200, { ok: true });
   }
+  if (p === "/__campaign") {
+    campaign = (await readBody(req)).name ?? "none";
+    return json(res, 200, { ok: true });
+  }
   if (p === "/__state") return json(res, 200, { orders: S.orders.map(orderView), cart: S.cart, checkoutBody: S.lastCheckoutBody });
 
   if (!p.startsWith("/store/v1/")) return fail(res, 404, "NOT_FOUND", "stub");
@@ -130,6 +158,7 @@ async function handle(req, res) {
 
   // ---- public ----
   if (m === "GET" && r === "/categories") return json(res, 200, { items: url.searchParams.get("parentId") ? [] : [{ id: "c1", name: "Staples", slug: "staples", image: null, hasChildren: false }] });
+  if (m === "GET" && r === "/home") return campaign === "missing" ? fail(res, 404, "NOT_FOUND") : json(res, 200, homeLayout());
   if (m === "GET" && r === "/brands") return json(res, 200, { items: [{ id: "b1", name: "Femxo Select", slug: "femxo-select" }], nextCursor: null });
   if (m === "GET" && r === "/products") return json(res, 200, { products: PRODUCTS.map((x) => ({ ...x, variants: x.variants.map((v) => ({ ...v, price: S.prices[v.id] })) })), nextCursor: null });
   const bySlug = /^\/products\/([^/]+)$/.exec(r);
@@ -266,8 +295,9 @@ async function handle(req, res) {
   return fail(res, 404, "NOT_FOUND", "stub");
 }
 
+// Node closes idle connections after 5 s by default; Next reusing one at that moment gets ECONNRESET. Same as the real API (server.ts).
 http
-  .createServer((req, res) => {
+  .createServer({ keepAliveTimeout: 65_000 }, (req, res) => {
     handle(req, res).catch((error) => fail(res, 500, "INTERNAL_ERROR", String(error)));
   })
   .listen(Number(process.argv[2]), "127.0.0.1");

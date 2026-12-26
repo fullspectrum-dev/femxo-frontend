@@ -3,11 +3,11 @@ import Link from "next/link";
 import type { Category } from "@femxo/shared/contracts";
 
 /** Top categories as a compact, swipeable rail of rounded pictures: many choices above the fold, one tap each. */
-export function CategoryTiles({ categories }: { categories: readonly Category[] }) {
+export function CategoryTiles({ categories, title = "Shop by category" }: { categories: readonly Category[]; title?: string }) {
   if (categories.length === 0) return null;
   return (
-    <nav aria-label="Shop by category" className="mx-auto w-full max-w-7xl px-4 py-5">
-      <h2 className="mb-3 font-display text-xl font-bold md:text-2xl">Shop by category</h2>
+    <nav aria-label={title} className="mx-auto w-full max-w-7xl px-4 py-5">
+      <h2 className="mb-3 font-display text-xl font-bold md:text-2xl">{title}</h2>
       <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
         {categories.map((category) => (
           <li key={category.id} className="w-20 flex-none snap-start md:w-auto">
