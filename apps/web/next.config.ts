@@ -48,7 +48,7 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // A self-contained server in .next/standalone, for the Docker image.
   output: "standalone",
-  // This app is one package of a pnpm workspace: trace from the repo root so
+  // This app is one package of a npm workspace: trace from the repo root so
   // the standalone build includes workspace packages (Next docs: output).
   outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
   poweredByHeader: false,

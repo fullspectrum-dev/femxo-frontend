@@ -24,7 +24,7 @@ const env = {
   FEMXO_API_ORIGIN: `http://127.0.0.1:${apiPort}`,
   NEXT_TELEMETRY_DISABLED: "1",
 };
-const build = process.env.E2E_SKIP_BUILD ? "" : "pnpm exec next build && ";
+const build = process.env.E2E_SKIP_BUILD ? "" : "npx next build && ";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -38,7 +38,7 @@ export default defineConfig({
   webServer: [
     { command: `node e2e/stub-api.mjs ${apiPort}`, url: `http://127.0.0.1:${apiPort}/`, reuseExistingServer: false, gracefulShutdown: { signal: "SIGTERM", timeout: 2000 } },
     {
-      command: `${build}pnpm exec next start --hostname 127.0.0.1 --port ${port}`,
+      command: `${build}npx next start --hostname 127.0.0.1 --port ${port}`,
       url: `${baseURL}/login`,
       timeout: 300_000,
       reuseExistingServer: false,

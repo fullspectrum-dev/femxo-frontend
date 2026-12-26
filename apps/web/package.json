@@ -8,12 +8,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@femxo/shared": "workspace:*",
+    "@femxo/shared": "*",
     "@hookform/resolvers": "^5.9.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.55.0",

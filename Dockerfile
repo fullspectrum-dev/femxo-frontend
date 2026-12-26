@@ -1,4 +1,4 @@
-# Either Femxo site as a Next.js standalone server. Build from the repo root (the pnpm workspace):
+# Either Femxo site as a Next.js standalone server. Build from the repo root (the npm workspace):
 #
 #   Website + admin (apps/web, port 3001):
 #   docker build -t femxo-web \
@@ -14,19 +14,16 @@
 # Rewrites, image hosts and NEXT_PUBLIC_* are baked in at build time, so pass them as build args:
 # one image per environment. No secrets belong here.
 
-FROM node:24-alpine AS base
-RUN corepack enable && corepack prepare pnpm@11.20.0 --activate
+FROM node:24-alpine AS build
 WORKDIR /app
-
-FROM base AS build
 ARG APP=web
 # Workspace manifests first, so dependency layers stay cached across code changes.
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package.json package-lock.json .npmrc ./
 COPY apps/web/package.json apps/web/
 COPY apps/web-customer/package.json apps/web-customer/
 COPY packages/shared/package.json packages/shared/
 COPY packages/ui/package.json packages/ui/
-RUN pnpm install --frozen-lockfile --filter "@femxo/${APP}..."
+RUN npm ci --no-audit --no-fund -w "@femxo/${APP}"
 COPY . .
 # No default: the build refuses to run without the API's address (see next.config.ts).
 ARG FEMXO_API_ORIGIN
@@ -36,7 +33,7 @@ ARG NEXT_PUBLIC_STORE_URL=
 ARG NEXT_PUBLIC_SITE_URL=
 ARG NEXT_PUBLIC_ALLOW_INDEXING=false
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN pnpm --filter "@femxo/${APP}" build
+RUN npm run build -w "@femxo/${APP}"
 
 FROM node:24-alpine AS runtime
 WORKDIR /app

@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { defineConfig, devices } from "@playwright/test";
 
 /*
- * E2E against the REAL femxo-backend (not the stub). Run it with `pnpm --filter @femxo/web-customer test:e2e:real`.
+ * E2E against the REAL femxo-backend (not the stub). Run it with `npm run test:e2e:real -w @femxo/web-customer`.
  *
  * Needs a backend running locally (see docs/runbooks/checkout-local-setup.md in the backend repo, and the README's "Signing in locally"):
  *   - MongoDB (replica set), Redis and S3 up; the API on E2E_API_ORIGIN (default http://127.0.0.1:8000);
@@ -20,7 +20,7 @@ process.env.E2E_PORT ||= String(freePort());
 const port = Number(process.env.E2E_PORT);
 const api = (process.env.E2E_API_ORIGIN ?? "http://127.0.0.1:8000").replace(/\/$/, "");
 const baseURL = `http://127.0.0.1:${port}`;
-const build = process.env.E2E_SKIP_BUILD ? "" : "pnpm exec next build && ";
+const build = process.env.E2E_SKIP_BUILD ? "" : "npx next build && ";
 
 export default defineConfig({
   testDir: "./e2e-real",
@@ -33,7 +33,7 @@ export default defineConfig({
   use: { baseURL, trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `${build}pnpm exec next start --hostname 127.0.0.1 --port ${port}`,
+    command: `${build}npx next start --hostname 127.0.0.1 --port ${port}`,
     url: `${baseURL}/login`,
     timeout: 300_000,
     reuseExistingServer: false,

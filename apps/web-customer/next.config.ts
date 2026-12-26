@@ -36,7 +36,7 @@ const SECURITY_HEADERS = BASE_HEADERS;
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   output: "standalone",
-  // One package of a pnpm workspace: trace from the repo root so the
+  // One package of a npm workspace: trace from the repo root so the
   // standalone build includes @femxo/shared and @femxo/ui.
   outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
   poweredByHeader: false,

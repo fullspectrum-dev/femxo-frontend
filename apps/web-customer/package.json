@@ -8,14 +8,14 @@
     "build": "next build",
     "start": "next start --port 3002",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:real": "playwright test -c playwright.real.config.ts"
   },
   "dependencies": {
-    "@femxo/shared": "workspace:*",
-    "@femxo/ui": "workspace:*",
+    "@femxo/shared": "*",
+    "@femxo/ui": "*",
     "lucide-react": "^1.59.0",
     "next": "16.4.6",
     "qrcode-generator": "^2.0.4",

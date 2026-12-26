@@ -1,6 +1,6 @@
 # Femxo frontend
 
-The Femxo frontends for [femxo-backend](../femxo-backend), as a pnpm workspace
+The Femxo frontends for [femxo-backend](../femxo-backend), as an npm workspace
 (backend ADR 0003 keeps all frontends in this repository). There is no mock or
 demo data: every screen reads femxo-backend.
 
@@ -13,11 +13,11 @@ demo data: every screen reads femxo-backend.
 
 ## Requirements and local setup
 
-- Node.js 24.15 or later, pnpm 11.20.
+- Node.js 24.15 or later (npm comes with it).
 - femxo-backend running (default `http://localhost:8000`).
 
 ```powershell
-pnpm install
+npm install
 Copy-Item apps/web/.env.example apps/web/.env.local
 Copy-Item apps/web-customer/.env.example apps/web-customer/.env.local
 npm run dev       # website + admin on 3000, storefront on 3002
@@ -92,17 +92,17 @@ Customer sign-in is a mobile OTP. For local work the backend has a fixed code, s
 
 1. In the backend's `.env` set `CUSTOMER_OTP_DEV_CODE=123456` (digits, exactly `CUSTOMER_OTP_LENGTH` of them) and restart the API.
    It is refused in production. See `docs/runbooks/checkout-local-setup.md` in the backend repo, which also covers the checkout warehouse
-   (`pnpm --filter api seed:dev-checkout`) and `INTEGRATIONS_FAKE=true` for the fake payment provider.
-2. Run the storefront (`pnpm dev:shop`, port 3002) with `FEMXO_API_ORIGIN` pointing at the API.
+   (`npm run seed:dev-checkout -w api`) and `INTEGRATIONS_FAKE=true` for the fake payment provider.
+2. Run the storefront (`npm run dev:shop`, port 3002) with `FEMXO_API_ORIGIN` pointing at the API.
 3. Open `/login`, enter any 10-digit mobile number that starts with 6 to 9, and enter `123456`. The code boxes follow
    `GET /store/v1/auth/config`, so the number of digits always matches the backend. A new number continues to a name step.
 
 ## Tests
 
 ```powershell
-pnpm typecheck
-pnpm lint
-pnpm test                         # unit tests
-pnpm test:e2e                     # both sites on production builds, backend mocked (needs no API)
-pnpm --filter @femxo/web-customer test:e2e:real   # storefront against a running backend
+npm run typecheck
+npm run lint
+npm test                                       # unit tests
+npm run test:e2e                               # both sites on production builds, backend mocked (needs no API)
+npm run test:e2e:real -w @femxo/web-customer   # storefront against a running backend
 ```

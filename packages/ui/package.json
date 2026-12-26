@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@femxo/shared": "workspace:*",
+    "@femxo/shared": "*",
     "clsx": "^2.1.1",
     "lucide-react": "^1.59.0",
     "tailwind-merge": "^3.7.0"

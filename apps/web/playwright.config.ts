@@ -20,7 +20,7 @@ process.env.E2E_PORT ||= String(freePort());
 const port = Number(process.env.E2E_PORT);
 const baseURL = `http://127.0.0.1:${port}`;
 
-const build = process.env.E2E_SKIP_BUILD ? "" : "pnpm exec next build && ";
+const build = process.env.E2E_SKIP_BUILD ? "" : "npx next build && ";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -33,7 +33,7 @@ export default defineConfig({
   use: { baseURL, trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `${build}pnpm exec next start --hostname 127.0.0.1 --port ${port}`,
+    command: `${build}npx next start --hostname 127.0.0.1 --port ${port}`,
     url: `${baseURL}/login`,
     timeout: 300_000,
     reuseExistingServer: false,
