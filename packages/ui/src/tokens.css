@@ -1,7 +1,6 @@
 /*
  * Femxo storefront design tokens (Tailwind v4 theme). Source of truth for
- * every colour, type face, radius, shadow and motion value in the storefront;
- * the rules for using them are in design-system/femxo/MASTER.md.
+ * every colour, type face, radius, shadow and motion value in the storefront.
  *
  * Every value becomes a utility: --color-primary → bg-primary / text-primary,
  * --radius-card → rounded-card, --shadow-float → shadow-float. Components use

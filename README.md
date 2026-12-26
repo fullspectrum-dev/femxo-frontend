@@ -76,8 +76,6 @@ that talks to the API. A module whose backend route does not exist shows
 | Audit log, Security events, Integrations | `/admin/audit-logs`, `/admin/security-events`, `/admin/integrations` |
 | Notification deliveries | `/notifications/deliveries` |
 
-The admin panel's design rules are in `design-system/femxo/pages/admin.md`.
-
 ## Storefront
 
 `apps/web-customer`, talking to the backend's `/store/v1`: catalogue, cart (server-priced, with a revision), addresses with pincode
