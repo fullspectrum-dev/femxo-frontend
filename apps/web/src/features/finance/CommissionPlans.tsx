@@ -5,7 +5,7 @@ import { Badge, Button, Card, Dialog, Drawer, ErrorState, FormField, PageHeader,
 import type { BadgeTone } from "@/components/admin-ui";
 import { financeApi } from "./finance.api";
 import type { PlanVersion, VersionFields } from "./finance.api";
-import { dateTime, errorText, SimpleTable, useAsync, useCan, usePaged } from "./kit";
+import { dateTime, errorText, SimpleTable, useAsync, useCan, usePaged } from "@/features/panel/kit";
 
 const TONE: Record<PlanVersion["status"], BadgeTone> = { draft: "neutral", validated: "info", published: "success" };
 const pct = (bp: number | null) => (bp === null ? "—" : `${bp / 100}%`);

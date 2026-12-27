@@ -16,6 +16,12 @@ test.describe("storefront smoke", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
   });
 
+  test("a missing product keeps the dark theme", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/p/does-not-exist", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveClass(/(^| )dark( |$)/);
+  });
+
   test("login page renders", async ({ page }) => {
     const res = await page.goto("/login");
     expect(res?.status()).toBe(200);
@@ -49,6 +55,9 @@ test.describe("storefront smoke", () => {
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toMatch(/connect-src 'self'/);
+    // Razorpay's frame must keep its handle on the bank popup and may use the Payment API.
+    expect(headers["cross-origin-opener-policy"]).toBe("same-origin-allow-popups");
+    expect(headers["permissions-policy"]).toContain('payment=(self "https://api.razorpay.com" "https://checkout.razorpay.com")');
     await expect(page.getByRole("heading", { name: "Sign in to Femxo" })).toBeVisible();
     // Hydration worked: the mobile field accepts input.
     await page.getByLabel("Mobile number").fill("9876543210");

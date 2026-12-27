@@ -1,5 +1,5 @@
 import dynamic from "next/dynamic";
-import { api } from "@/lib/api";
+import { api } from "@/features/auth/services/staff-api";
 import type { RecordRow } from "../data/records";
 import type { CreateSpec, EditSpec } from "../modules/types";
 import { dayOf } from "./shared";

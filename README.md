@@ -11,6 +11,15 @@ demo data: every screen reads femxo-backend.
 | `packages/shared` | Storefront API contracts, clients, and the adapters (http, and the `/store/v1` catalog mapper) |
 | `packages/ui` | Storefront design tokens and components |
 
+Inside each app's `src/`:
+
+| Folder | What goes there |
+|---|---|
+| `app/` | Routes only: pages, layouts and what a single route needs |
+| `features/<name>/` | One business area: its screens, hooks and API calls. In `apps/web`, `panel` holds what all staff panels share and `landing` is the public home page |
+| `components/` | Reusable UI with no business logic (`apps/web`) |
+| `lib/` | Small helpers; never imports from `features/` |
+
 ## Requirements and local setup
 
 - Node.js 24.15 or later (npm comes with it).
@@ -50,8 +59,8 @@ one `Dockerfile`; its header has the build command for each. Rewrites and `NEXT_
 
 ## Admin panel (`/admin`)
 
-Sign in with a staff account. Each module is a registry entry
-(`features/admin/modules/registry.ts`) plus a service (`features/admin/services/*`)
+Sign in with a staff account. Each module is an entry
+in `features/admin/modules/specs/<area>.ts` (listed in `registry.ts`) plus a service (`features/admin/services/*`)
 that talks to the API. A module whose backend route does not exist shows
 "Coming soon".
 

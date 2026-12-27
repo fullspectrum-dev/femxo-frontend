@@ -4,9 +4,9 @@ import Link from "next/link";
 import { createContext, useContext, useMemo } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import type { AccessSummary } from "@/features/auth/types/auth";
-import { PANELS, panelHref, panelNav } from "../panels";
-import type { PanelConfig, PanelId } from "../panels";
-import type { NavGroup, NavItem } from "../nav";
+import { PANELS, panelHref, panelNav } from "./panels";
+import type { PanelConfig, PanelId } from "./panels";
+import type { NavGroup, NavItem } from "./nav";
 
 interface PanelValue {
   panel: PanelConfig;

@@ -1,4 +1,4 @@
-import { api, idempotencyKey } from "@/lib/api";
+import { api, idempotencyKey } from "@/features/auth/services/staff-api";
 import type { RecordRow } from "../data/records";
 import { userNames, warehouseNames } from "./lookups";
 import type { LiveService } from "./types";

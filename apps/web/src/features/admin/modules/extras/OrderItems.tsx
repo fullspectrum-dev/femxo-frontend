@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button, FormField, SelectInput, TextInput, useToast } from "@/components/admin-ui";
 import { AuthApiError } from "@/features/auth/services/auth-client";
-import { api, once, postOnce, withOutcome } from "@/lib/api";
+import { api, once, postOnce, withOutcome } from "@/features/auth/services/staff-api";
 import type { RecordRow } from "../../data/records";
 import { variantInfo, variantTitle } from "../../services/lookups";
-import { usePanel } from "../../shell/PanelContext";
+import { usePanel } from "@/features/panel/PanelContext";
 import { OrderPaymentInfo } from "./OrderExtras";
 
 /*

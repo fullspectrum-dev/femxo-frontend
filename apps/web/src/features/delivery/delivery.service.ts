@@ -1,4 +1,4 @@
-import { api, idempotencyKey } from "@/lib/api";
+import { api, idempotencyKey } from "@/features/auth/services/staff-api";
 import { AuthApiError } from "@/features/auth/services/auth-client";
 
 /*

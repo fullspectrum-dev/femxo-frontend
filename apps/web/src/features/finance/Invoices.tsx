@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { Badge, Button, Card, Drawer, ErrorState, FormField, PageHeader, SelectInput, TextArea, TextInput, useToast } from "@/components/admin-ui";
 import type { BadgeTone } from "@/components/admin-ui";
-import { idempotencyKey } from "@/lib/api";
+import { idempotencyKey } from "@/features/auth/services/staff-api";
 import { financeApi } from "./finance.api";
 import type { BillingDoc, CreditReason, DebitReason } from "./finance.api";
-import { dateTime, errorText, money, SimpleTable, toPaise, useAsync, useCan, usePaged } from "./kit";
+import { dateTime, errorText, money, SimpleTable, toPaise, useAsync, useCan, usePaged } from "@/features/panel/kit";
 
 const EINV: Record<BillingDoc["einvoice"]["status"], [string, BadgeTone]> = {
   not_applicable: ["Not required", "neutral"],

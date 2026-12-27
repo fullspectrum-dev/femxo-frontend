@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { loginSchema } from "../schemas/auth-schemas";
-import { homeFor } from "@/features/admin/panels";
+import { homeFor } from "@/features/panel/panels";
 import { authApi } from "../services/auth-api";
 import { AuthApiError } from "../services/auth-client";
 import { AuthField } from "./AuthField";
@@ -48,7 +48,7 @@ export function LoginForm() {
     };
     if (user.isSuperAdmin) go("/admin/dashboard");
     else
-      // Other roles land on their own panel (features/admin/panels.ts), or the account page when none fits.
+      // Other roles land on their own panel (features/panel/panels.ts), or the account page when none fits.
       authApi
         .access()
         .then((access) => go(homeFor(access) ?? "/account"))

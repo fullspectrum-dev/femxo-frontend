@@ -4,7 +4,7 @@ import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
-import { usePanel } from "./PanelContext";
+import { usePanel } from "@/features/panel/PanelContext";
 
 /**
  * "Search modules, dealers, orders…" with ⌘K / Ctrl+K. In the prototype it

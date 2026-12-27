@@ -1,5 +1,5 @@
 import dynamic from "next/dynamic";
-import { api } from "@/lib/api";
+import { api } from "@/features/auth/services/staff-api";
 import type { RecordRow } from "../data/records";
 import { executeRefund, isOlder, processOrderRefund, scan } from "./payments.api";
 import type { ApiPage } from "./payments.api";

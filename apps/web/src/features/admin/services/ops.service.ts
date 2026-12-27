@@ -1,5 +1,5 @@
 import { authApi } from "@/features/auth";
-import { api, idempotencyKey } from "@/lib/api";
+import { api, idempotencyKey } from "@/features/auth/services/staff-api";
 import type { RecordRow } from "../data/records";
 import type { CreateSpec } from "../modules/types";
 import { pageOf, stepsOf } from "./shared";

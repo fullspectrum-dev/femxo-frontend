@@ -1,4 +1,4 @@
-import { api, idempotencyKey } from "@/lib/api";
+import { api, idempotencyKey } from "@/features/auth/services/staff-api";
 import type { ApiOrderRefund, ApiPayment, ApiPaymentSummary, ApiReconciliationRun, ApiRefund, PaymentConfig } from "./payments.mappers";
 import { istDay } from "./payments.mappers";
 

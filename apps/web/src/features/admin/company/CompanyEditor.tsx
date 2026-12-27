@@ -4,8 +4,8 @@ import { CloudUpload, Eye, History, RotateCcw, Save } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { AccessDenied, Badge, Button, Card, ConfirmActionDialog, ErrorState, FormField, LoadingSkeleton, PageHeader, Tabs, TextArea, TextInput, useToast } from "@/components/admin-ui";
 import { AuthApiError } from "@/features/auth/services/auth-client";
-import { api } from "@/lib/api";
-import { formatDateTime } from "../format";
+import { api } from "@/features/auth/services/staff-api";
+import { formatDateTime } from "@/lib/format";
 
 /*
  * Company Overview (ADR 0017) against /cms/admin/sections: five fixed sections, each a draft you

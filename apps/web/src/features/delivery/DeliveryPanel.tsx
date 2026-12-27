@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge, Button, ErrorState, LoadingSkeleton, PageHeader, StatusBadge, isStatusKey, useToast } from "@/components/admin-ui";
-import { idempotencyKey } from "@/lib/api";
-import { formatINR } from "@/features/admin/format";
+import { idempotencyKey } from "@/features/auth/services/staff-api";
+import { formatINR } from "@/lib/format";
 import { deliveryApi, errorCode, errorMessage, istToday } from "./delivery.service";
 import type { DeliveryRoute, DeliveryStop, Earnings, FailReason } from "./delivery.service";
 import { useOfflineQueue } from "./offline-queue";

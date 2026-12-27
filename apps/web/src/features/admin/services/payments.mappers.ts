@@ -1,6 +1,6 @@
 import type { TimelineStep } from "@/components/admin-ui";
 import type { RecordRow } from "../data/records";
-import { formatDateTime, formatINR } from "../format";
+import { formatDateTime, formatINR } from "@/lib/format";
 import { stepsOf } from "./shared";
 
 /*

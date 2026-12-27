@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Badge, Button, Card, Drawer, ErrorState, FormField, PageHeader, TextInput, useToast } from "@/components/admin-ui";
-import { PanelLink } from "@/features/admin/shell/PanelContext";
-import { errorCodeOf, errorText, useAsync, useCan, usePaged } from "@/features/finance/kit";
+import { PanelLink } from "@/features/panel/PanelContext";
+import { errorCodeOf, errorText, useAsync, useCan, usePaged } from "@/features/panel/kit";
 import { fieldApi } from "./field.api";
 import type { Customer, Territory } from "./field.api";
 

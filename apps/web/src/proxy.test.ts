@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
-import { PANELS, ROLE_PANEL_ORDER, panelModules } from "@/features/admin/panels";
+import { PANELS, ROLE_PANEL_ORDER, panelModules } from "@/features/panel/panels";
 import { config, proxy } from "./proxy";
 
 const run = (path: string) => proxy(new NextRequest(new URL(path, "http://localhost:3000")));

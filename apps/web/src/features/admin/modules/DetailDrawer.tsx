@@ -3,7 +3,7 @@
 import { Info } from "lucide-react";
 import { Badge, Button, Drawer, StatusBadge, Timeline } from "@/components/admin-ui";
 import type { RecordRow } from "../data/records";
-import { usePanel } from "../shell/PanelContext";
+import { usePanel } from "@/features/panel/PanelContext";
 import { allowed } from "./allowed";
 import { formatCell } from "./cells";
 import type { ActionSpec, ViewSpec } from "./types";

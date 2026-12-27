@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const calls: { method: string; path: string; body?: unknown; headers?: Record<string, string> }[] = [];
 const reply = vi.fn<(path?: string) => unknown>();
 
-vi.mock("@/lib/api", () => ({
+vi.mock("@/features/auth/services/staff-api", () => ({
   idempotencyKey: () => "adm-test-key-0001",
   api: {
     get: async (path: string, query?: unknown) => {

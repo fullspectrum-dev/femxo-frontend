@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Badge, Button, Card, CardHeader, ErrorState, FormField, PageHeader, TextInput, useToast } from "@/components/admin-ui";
-import { idempotencyKey } from "@/lib/api";
-import { dateTime, errorCodeOf, errorText, money, useAsync } from "@/features/finance/kit";
+import { idempotencyKey } from "@/features/auth/services/staff-api";
+import { dateTime, errorCodeOf, errorText, money, useAsync } from "@/features/panel/kit";
 import { fieldApi } from "./field.api";
 import type { Customer } from "./field.api";
 

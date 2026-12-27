@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { errorText, isNetworkError } from "@/features/finance/kit";
+import { errorText, isNetworkError } from "@/features/panel/kit";
 import { fieldApi } from "./field.api";
 import type { PlaceOrder } from "./field.api";
 

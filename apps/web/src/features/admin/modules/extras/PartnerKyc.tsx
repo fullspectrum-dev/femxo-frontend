@@ -3,9 +3,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Badge, Button, FormField, TextInput, useToast } from "@/components/admin-ui";
 import { AuthApiError } from "@/features/auth/services/auth-client";
-import { api, postOnce } from "@/lib/api";
+import { api, postOnce } from "@/features/auth/services/staff-api";
 import type { RecordRow } from "../../data/records";
-import { formatDateTime } from "../../format";
+import { formatDateTime } from "@/lib/format";
 import { sha256Base64 } from "../../services/products.service";
 import { DealerHistory } from "./DealerExtras";
 

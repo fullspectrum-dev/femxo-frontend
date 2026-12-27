@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button, Checkbox, FormField, SelectInput, TextInput, useToast } from "@/components/admin-ui";
 import { AuthApiError } from "@/features/auth/services/auth-client";
-import { api } from "@/lib/api";
+import { api } from "@/features/auth/services/staff-api";
 import type { RecordRow } from "../../data/records";
 import { warehouseNames } from "../../services/lookups";
 import { districtChoices } from "../../services/partners.service";

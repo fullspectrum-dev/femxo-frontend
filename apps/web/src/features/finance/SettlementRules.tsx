@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { Badge, Button, Card, CardHeader, ErrorState, FormField, PageHeader, SelectInput, TextInput, useToast } from "@/components/admin-ui";
-import { usePanel } from "@/features/admin/shell/PanelContext";
+import { usePanel } from "@/features/panel/PanelContext";
 import { financeApi } from "./finance.api";
 import type { Cadence, RecoveryConfig } from "./finance.api";
-import { dateTime, errorText, statusOf, SimpleTable, useAsync, useCan } from "./kit";
+import { dateTime, errorText, statusOf, SimpleTable, useAsync, useCan } from "@/features/panel/kit";
 
 const WEEKDAYS = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const ruleText = (c: Cadence) =>

@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Badge, Button, Card, CardHeader, FormField, PageHeader, SelectInput, TextInput, useToast } from "@/components/admin-ui";
-import { idempotencyKey } from "@/lib/api";
-import { errorCodeOf, errorText, isNetworkError, money, toPaise } from "@/features/finance/kit";
+import { idempotencyKey } from "@/features/auth/services/staff-api";
+import { errorCodeOf, errorText, isNetworkError, money, toPaise } from "@/features/panel/kit";
 import { fieldApi } from "./field.api";
 import type { CatalogProduct, Customer, Dealer, OrderLine, SubDealer } from "./field.api";
 import { queueOrder, useOrderQueue } from "./offline";

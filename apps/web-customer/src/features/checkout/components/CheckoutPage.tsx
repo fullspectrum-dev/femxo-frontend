@@ -10,7 +10,7 @@ import { isApiError, userMessage } from "@femxo/shared/api";
 import type { AddressApi, OrdersApi } from "@femxo/shared/api";
 import type { Address, AddressInput, CheckoutConfig, CouponPreview, PaymentMethod, PaymentOrder } from "@femxo/shared/contracts";
 import { Button, buttonClasses, cn, EmptyState, ErrorState, Skeleton } from "@femxo/ui";
-import { AddressLines } from "@/features/account/components/AddressBookPage";
+import { AddressLines } from "@/features/addresses/components/AddressBookPage";
 import { AddressForm } from "@/features/addresses/components/AddressForm";
 import { RequireCustomer } from "@/features/auth/components/Guards";
 import { BillSummary } from "@/features/cart/components/BillSummary";

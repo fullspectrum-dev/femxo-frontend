@@ -19,7 +19,7 @@ import {
 import type { Column, SortState } from "@/components/admin-ui";
 import { applyAction, forMode, hasBackend, listRecords } from "../data/api";
 import type { Page } from "../data/api";
-import { withOutcome } from "@/lib/api";
+import { withOutcome } from "@/features/auth/services/staff-api";
 import { describeError } from "../data/error-messages";
 import type { RecordRow } from "../data/records";
 import { CreateDialog, EditDialog } from "./CreateDialog";
@@ -27,7 +27,7 @@ import { DetailDrawer } from "./DetailDrawer";
 import { renderColumn } from "./cells";
 import { amountOf, getModule } from "./registry";
 import { rupeesToPaise } from "../services/payments.mappers";
-import { usePanel } from "../shell/PanelContext";
+import { usePanel } from "@/features/panel/PanelContext";
 import type { ActionSpec, ModuleSpec, ViewSpec } from "./types";
 
 const DEFAULT_PAGE_SIZE = 6;

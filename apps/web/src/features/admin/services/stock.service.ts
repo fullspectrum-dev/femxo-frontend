@@ -1,5 +1,5 @@
 import dynamic from "next/dynamic";
-import { api, idempotencyKey, postOnce } from "@/lib/api";
+import { api, idempotencyKey, postOnce } from "@/features/auth/services/staff-api";
 import type { RecordRow } from "../data/records";
 import type { CreateSpec } from "../modules/types";
 import { userNames, variantInfo, variantTitle, warehouseNames } from "./lookups";

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button, FormField, SelectInput, TextInput, useToast } from "@/components/admin-ui";
 import { AuthApiError } from "@/features/auth/services/auth-client";
-import { postOnce, withOutcome } from "@/lib/api";
+import { postOnce, withOutcome } from "@/features/auth/services/staff-api";
 import type { RecordRow } from "../../data/records";
 
 /*

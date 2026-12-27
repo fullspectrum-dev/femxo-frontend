@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api } from "@/features/auth/services/staff-api";
 
 /** One of the signed-in person's own notifications (GET /notifications). */
 export interface StaffNotification {

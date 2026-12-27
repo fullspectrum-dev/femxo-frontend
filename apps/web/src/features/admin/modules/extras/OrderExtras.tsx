@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Badge, StatusBadge, isStatusKey } from "@/components/admin-ui";
-import { api } from "@/lib/api";
+import { api } from "@/features/auth/services/staff-api";
 import type { RecordRow } from "../../data/records";
-import { formatDateTime, formatINRExact } from "../../format";
+import { formatDateTime, formatINRExact } from "@/lib/format";
 import { userNames } from "../../services/lookups";
 import type { ApiPage } from "../../services/payments.api";
 import { flagLabel, humanizeCode } from "../../services/payments.mappers";
 import type { ApiPayment } from "../../services/payments.mappers";
-import { usePanel } from "../../shell/PanelContext";
+import { usePanel } from "@/features/panel/PanelContext";
 
 /*
  * What the order drawer adds for orders placed in the customer app or held for a discount approval:

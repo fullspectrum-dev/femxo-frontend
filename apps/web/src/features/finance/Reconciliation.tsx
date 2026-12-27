@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Badge, Button, Card, CardHeader, Drawer, ErrorState, PageHeader, StatCard, useToast } from "@/components/admin-ui";
 import { financeApi } from "./finance.api";
 import type { ReconciliationRun } from "./finance.api";
-import { dateTime, errorText, money, SimpleTable, useAsync, useCan } from "./kit";
+import { dateTime, errorText, money, SimpleTable, useAsync, useCan } from "@/features/panel/kit";
 
 /** Settlement-to-ledger reconciliation: every settled commission record against the wallet credits it should have made. Report only. */
 export function ReconciliationScreen() {

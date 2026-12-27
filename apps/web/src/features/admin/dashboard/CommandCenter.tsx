@@ -14,19 +14,19 @@ import {
   Wallet,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { PanelLink as Link } from "../shell/PanelContext";
+import { PanelLink as Link } from "@/features/panel/PanelContext";
 import { useEffect, useMemo, useState } from "react";
 import { Badge, Button, Card, EmptyState, PageHeader, Segmented, StatusBadge, isStatusKey } from "@/components/admin-ui";
 import { BarList, ChartCard, TrendChart } from "@/components/admin-ui/viz";
-import { api } from "@/lib/api";
+import { api } from "@/features/auth/services/staff-api";
 import { cn } from "@/lib/utils";
 import type { RecordRow } from "../data/records";
-import { formatCount, formatINR, formatINRCompact, formatINRTick } from "../format";
+import { formatCount, formatINR, formatINRCompact, formatINRTick } from "@/lib/format";
 import { humanize } from "../services/approvals.service";
 import { istToday, routesOf } from "../services/logistics.service";
 import { territoryNames } from "../services/lookups";
 import { totalsOf } from "./LiveDashboard";
-import { usePanel } from "../shell/PanelContext";
+import { usePanel } from "@/features/panel/PanelContext";
 import type { DashboardTotals } from "./LiveDashboard";
 import { DataHealth } from "./DataHealth";
 

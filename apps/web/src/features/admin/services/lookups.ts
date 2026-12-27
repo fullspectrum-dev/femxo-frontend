@@ -1,4 +1,4 @@
-import { api } from "@/lib/api";
+import { api } from "@/features/auth/services/staff-api";
 
 /*
  * id → name tables for brands, categories and warehouses, which the API

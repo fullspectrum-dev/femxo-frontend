@@ -1,4 +1,4 @@
-import { api, idempotencyKey } from "@/lib/api";
+import { api, idempotencyKey } from "@/features/auth/services/staff-api";
 
 /*
  * Finance endpoints of femxo-backend, typed as the routes answer them:

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AuthApiError } from "@/features/auth/services/auth-client";
-import { once, withOutcome } from "./api";
+import { once, withOutcome } from "./staff-api";
 
 const failWith = (error: unknown) => vi.fn((key: string) => Promise.reject(Object.assign(error as Error, { key })));
 const keyAfter = async (request: string) => once(request, async (key) => key);

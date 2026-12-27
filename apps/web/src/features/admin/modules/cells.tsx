@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { StatusBadge, isStatusKey } from "@/components/admin-ui";
 import type { Cell, RecordRow } from "../data/records";
-import { formatCount, formatDate, formatDateTime, formatINR, formatINRExact, formatPercentBps } from "../format";
+import { formatCount, formatDate, formatDateTime, formatINR, formatINRExact, formatPercentBps } from "@/lib/format";
 import type { CellFormat, ColumnSpec } from "./types";
 
 export function formatCell(value: Cell | undefined, format: CellFormat = "text"): ReactNode {

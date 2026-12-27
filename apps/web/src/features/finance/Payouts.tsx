@@ -4,10 +4,10 @@ import { useMemo, useState } from "react";
 import { Badge, Button, Card, CardHeader, Dialog, ErrorState, FormField, PageHeader, SelectInput, Tabs, TextArea, TextInput, useToast } from "@/components/admin-ui";
 import type { BadgeTone } from "@/components/admin-ui";
 import { useAuthSession } from "@/features/auth";
-import { idempotencyKey } from "@/lib/api";
+import { idempotencyKey } from "@/features/auth/services/staff-api";
 import { financeApi, PAYOUT_STATUSES } from "./finance.api";
 import type { OwnerType, Payout, PayoutAccount, PayoutStatus } from "./finance.api";
-import { dateTime, errorCodeOf, errorText, money, SimpleTable, toPaise, useCan, usePaged } from "./kit";
+import { dateTime, errorCodeOf, errorText, money, SimpleTable, toPaise, useCan, usePaged } from "@/features/panel/kit";
 
 const TONE: Record<PayoutStatus, BadgeTone> = { requested: "warning", approved: "info", processing: "info", paid: "success", rejected: "error", failed: "error" };
 const OWNER: Record<OwnerType, string> = { dealer: "Dealer", sub_dealer: "Sub-Dealer" };

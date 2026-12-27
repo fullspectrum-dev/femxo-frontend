@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { AuthApiError } from "@/features/auth/services/auth-client";
-import { usePanel } from "@/features/admin/shell/PanelContext";
+import { usePanel } from "@/features/panel/PanelContext";
 
 /*
  * Small building blocks shared by the Finance and Field Staff screens: loading state, money in paise,

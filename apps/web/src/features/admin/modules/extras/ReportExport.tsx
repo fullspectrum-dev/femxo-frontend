@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button, useToast } from "@/components/admin-ui";
 import { AuthApiError } from "@/features/auth/services/auth-client";
-import { api } from "@/lib/api";
+import { api } from "@/features/auth/services/staff-api";
 import { rangeOf } from "../../services/direct-reports.service";
 
 /*

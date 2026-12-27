@@ -5,10 +5,10 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { Badge, Button, Dialog, FormField, SelectInput, StatCard, StatusBadge, TextArea, TextInput, Timeline, isStatusKey, useToast } from "@/components/admin-ui";
-import { api } from "@/lib/api";
+import { api } from "@/features/auth/services/staff-api";
 import { describeError } from "../../data/error-messages";
 import type { RecordRow } from "../../data/records";
-import { formatDateTime, formatINRCompact, formatINRExact } from "../../format";
+import { formatDateTime, formatINRCompact, formatINRExact } from "@/lib/format";
 import { customerBrief, getPayment, newRefundKey, orderNumber, paymentConfig, paymentSummary, requestRefund } from "../../services/payments.api";
 import type { CustomerBrief } from "../../services/payments.api";
 import { approverOptions, approversFor } from "../../services/approvers";
@@ -28,7 +28,7 @@ import {
   summaryPeriod,
 } from "../../services/payments.mappers";
 import type { ApiPayment, ApiRefund, PaymentSummary, RefundStatus } from "../../services/payments.mappers";
-import { usePanel } from "../../shell/PanelContext";
+import { usePanel } from "@/features/panel/PanelContext";
 
 /* The payments screens' extras: the summary above the list, the payment and refund detail drawers, and the refund form. */
 

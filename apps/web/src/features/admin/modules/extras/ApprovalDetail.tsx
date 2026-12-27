@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/admin-ui";
-import { api } from "@/lib/api";
+import { api } from "@/features/auth/services/staff-api";
 import type { RecordRow } from "../../data/records";
-import { formatDateTime } from "../../format";
+import { formatDateTime } from "@/lib/format";
 import { territoryNames } from "../../services/lookups";
 
 /* The full approval request (GET /approvals/:id): what the list row leaves out, read fresh when the drawer opens. */

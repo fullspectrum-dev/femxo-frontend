@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AccessSummary } from "@/features/auth/types/auth";
-import { MODULES } from "./modules/registry";
+import { MODULES } from "@/features/admin/modules/registry";
 import { NAV_ITEMS } from "./nav";
 import { PANELS, ROLE_PANEL_ORDER, canOpenPanel, homeFor, isPanelId, panelHref, panelModules, panelNav, panelsFor } from "./panels";
 import type { PanelConfig } from "./panels";

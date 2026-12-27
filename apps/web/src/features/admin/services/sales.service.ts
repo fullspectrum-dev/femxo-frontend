@@ -1,8 +1,8 @@
 import dynamic from "next/dynamic";
-import { api, idempotencyKey } from "@/lib/api";
+import { api, idempotencyKey } from "@/features/auth/services/staff-api";
 import type { RecordRow } from "../data/records";
 import type { CreateSpec, EditSpec } from "../modules/types";
-import { formatDateTime } from "../format";
+import { formatDateTime } from "@/lib/format";
 import { lastOf, territoryNames } from "./lookups";
 import { dayOf, pageOf, stepsOf } from "./shared";
 import type { LiveService } from "./types";

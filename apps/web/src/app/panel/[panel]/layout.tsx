@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import "@/components/admin-ui/admin.css";
 import "@/components/admin-ui/ops.css";
 import { AuthSessionProvider } from "@/features/auth";
-import { PANELS, ROLE_PANEL_ORDER, isPanelId } from "@/features/admin/panels";
+import { PANELS, ROLE_PANEL_ORDER, isPanelId } from "@/features/panel/panels";
 import { PanelGate } from "@/features/admin/shell/AdminGate";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });

@@ -1,19 +1,19 @@
 "use client";
 
 import type { ComponentType } from "react";
-import type { ModuleKey } from "@/features/admin/nav";
+import type { ModuleKey } from "@/features/panel/nav";
 import { CustomersScreen } from "@/features/field/Customers";
 import { NewOrderScreen } from "@/features/field/NewOrder";
 import { FieldOrdersScreen } from "@/features/field/Orders";
 import { SellPrimeScreen } from "@/features/field/Prime";
-import { CommissionPlansScreen } from "./CommissionPlans";
-import { InvoicesScreen } from "./Invoices";
-import { LedgerScreen } from "./Ledger";
-import { PayoutsScreen } from "./Payouts";
-import { ReconciliationScreen } from "./Reconciliation";
-import { ReportsScreen } from "./Reports";
-import { SettlementRulesScreen } from "./SettlementRules";
-import { StaffHome } from "./StaffHome";
+import { CommissionPlansScreen } from "@/features/finance/CommissionPlans";
+import { InvoicesScreen } from "@/features/finance/Invoices";
+import { LedgerScreen } from "@/features/finance/Ledger";
+import { PayoutsScreen } from "@/features/finance/Payouts";
+import { ReconciliationScreen } from "@/features/finance/Reconciliation";
+import { ReportsScreen } from "@/features/finance/Reports";
+import { SettlementRulesScreen } from "@/features/finance/SettlementRules";
+import { StaffHome } from "@/features/finance/StaffHome";
 
 /*
  * The dedicated screens of the Field Staff and Finance panels, by module key, for app/panel/[panel]/[module].

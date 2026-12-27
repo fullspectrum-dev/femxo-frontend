@@ -1,4 +1,4 @@
-import { api } from "@/lib/api";
+import { api } from "@/features/auth/services/staff-api";
 import type { RecordRow } from "../data/records";
 import type { CreateSpec, EditSpec, FormValues } from "../modules/types";
 import { territoryNames } from "./lookups";

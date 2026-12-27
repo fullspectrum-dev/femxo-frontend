@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import type { ButtonVariant, ConfirmKind, StatusKey, TimelineStep } from "@/components/admin-ui";
 import type { Cell, DatasetKey, RecordRow } from "../data/records";
-import type { ModuleKey } from "../nav";
+import type { ModuleKey } from "@/features/panel/nav";
 
 /** How a cell value is shown. Money cells hold paise. */
 export type CellFormat = "text" | "inr" | "inr2" | "count" | "date" | "datetime" | "gst" | "units" | "status";

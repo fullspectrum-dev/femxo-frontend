@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import "./globals.css";
+import { ThemeScript } from "@/components/layout/ThemeToggle";
 import { CONTACT, SITE } from "@/lib/constants";
 
 // Self-hosted variable fonts (OFL, Latin subset): no request to Google, nothing for the CSP to allow but 'self'.
@@ -171,7 +172,7 @@ async function InlineScripts({ jsonLd }: { jsonLd: boolean }) {
       dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA).replace(/</g, "\\u003c") }}
     />
   ) : (
-    <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
+    <ThemeScript nonce={nonce} script={themeInitializationScript} />
   );
 }
 

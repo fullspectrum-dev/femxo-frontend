@@ -4,8 +4,8 @@ import { Clock, ShoppingBag, Store, Truck, Wallet } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Badge, Button, ErrorState, LoadingSkeleton, PageHeader, StatCard } from "@/components/admin-ui";
 import { ChartCard, TrendChart } from "@/components/admin-ui/viz";
-import { api } from "@/lib/api";
-import { formatCount, formatINR, formatINRCompact, formatINRTick } from "../format";
+import { api } from "@/features/auth/services/staff-api";
+import { formatCount, formatINR, formatINRCompact, formatINRTick } from "@/lib/format";
 
 /*
  * The dashboard on live data: the summaries femxo-backend keeps in its dashboard read model

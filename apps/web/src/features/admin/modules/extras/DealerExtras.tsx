@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import { Badge, Button, Card, ConfirmActionDialog, SelectInput, StatusBadge, isStatusKey, useToast } from "@/components/admin-ui";
 import { AuthApiError } from "@/features/auth/services/auth-client";
-import { api } from "@/lib/api";
+import { api } from "@/features/auth/services/staff-api";
 import type { RecordRow } from "../../data/records";
-import { formatDateTime } from "../../format";
+import { formatDateTime } from "@/lib/format";
 import { userNames } from "../../services/lookups";
-import { usePanel } from "../../shell/PanelContext";
+import { usePanel } from "@/features/panel/PanelContext";
 
 /*
  * Dealer extras: the application history (GET /dealer/dealers/:id/history) in the detail drawer, and

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AddressBookPage } from "@/features/account/components/AddressBookPage";
+import { AddressBookPage } from "@/features/addresses/components/AddressBookPage";
 
 export const metadata: Metadata = { title: "Your addresses", robots: { index: false } };
 

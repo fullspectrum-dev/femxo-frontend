@@ -1,7 +1,7 @@
 "use client";
 
 import { PageHeader } from "@/components/admin-ui";
-import { PanelLink, usePanel } from "@/features/admin/shell/PanelContext";
+import { PanelLink, usePanel } from "@/features/panel/PanelContext";
 
 /** The home of a task panel (Field Staff, Finance): one tile per screen this user may open. */
 export function StaffHome({ intro }: { intro: string }) {

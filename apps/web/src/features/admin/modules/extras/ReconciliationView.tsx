@@ -4,7 +4,7 @@ import { RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Badge, Button, Card, CardHeader, EmptyState, ErrorState, LoadingSkeleton, StatCard, useToast } from "@/components/admin-ui";
 import { describeError } from "../../data/error-messages";
-import { formatDateTime } from "../../format";
+import { formatDateTime } from "@/lib/format";
 import { latestReconciliation, runReconciliation } from "../../services/payments.api";
 import { needsAttention, reconciliationKind } from "../../services/payments.mappers";
 import type { ApiReconciliationRun } from "../../services/payments.mappers";

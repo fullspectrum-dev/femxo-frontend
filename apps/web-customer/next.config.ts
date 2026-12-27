@@ -1,14 +1,16 @@
 import type { NextConfig } from "next";
 import path from "node:path";
 
-// Sent with every page; same set as apps/web (plus the CSP below).
+// Sent with every page; same set as apps/web, opened up for Razorpay (plus the CSP below).
 const BASE_HEADERS = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "DENY" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+  // Razorpay's checkout frame uses the browser Payment API for some wallets and UPI apps.
+  { key: "Permissions-Policy", value: 'camera=(), microphone=(), geolocation=(), payment=(self "https://api.razorpay.com" "https://checkout.razorpay.com")' },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
-  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  // Not "same-origin": that cuts Razorpay's frame off from the bank popup it opens, which then stays on about:blank.
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
 ];
 
 const isProd = process.env.NODE_ENV === "production";

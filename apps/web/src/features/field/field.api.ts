@@ -1,4 +1,4 @@
-import { api } from "@/lib/api";
+import { api } from "@/features/auth/services/staff-api";
 
 /*
  * Field Staff endpoints of femxo-backend: /customers, /territories (drill-down picker), /catalog (buyer search and

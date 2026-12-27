@@ -1,7 +1,7 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 
 const THEME_STORAGE_KEY = "femxo-theme";
 const THEME_CHANGE_EVENT = "femxo-theme-change";
@@ -60,6 +60,32 @@ export function toggleTheme() {
   applyTheme(nextIsDark);
   window.localStorage.setItem(THEME_STORAGE_KEY, nextIsDark ? "dark" : "light");
   window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+}
+
+/**
+ * Sets the theme before first paint. The server's HTML carries a runnable script; in the browser React can't run
+ * scripts (and warns about them), so there it is inert text and the effect restores the theme instead, for when
+ * React rebuilds <html> and drops the class (a missing product, for example).
+ */
+export function ThemeScript({ nonce, script }: { nonce?: string; script: string }) {
+  useLayoutEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    } catch {
+      // Storage is blocked: follow the OS setting.
+    }
+    applyTheme(saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
+  }, []);
+
+  return (
+    <script
+      type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
+      nonce={nonce}
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={{ __html: script }}
+    />
+  );
 }
 
 export function ThemeToggle() {

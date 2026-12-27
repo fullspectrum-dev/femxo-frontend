@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { usePanel } from "./PanelContext";
+import { usePanel } from "@/features/panel/PanelContext";
 import type { AccessSummary } from "@/features/auth/types/auth";
 import { useNavBadges } from "./useNavBadges";
 import { describeAccess } from "./useAccessSummary";

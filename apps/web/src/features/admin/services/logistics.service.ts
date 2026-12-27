@@ -1,4 +1,4 @@
-import { api } from "@/lib/api";
+import { api } from "@/features/auth/services/staff-api";
 import type { RecordRow } from "../data/records";
 import { userNames } from "./lookups";
 import { pageOf } from "./shared";

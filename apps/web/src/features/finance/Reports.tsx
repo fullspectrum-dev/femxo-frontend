@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button, Card, CardHeader, ErrorState, FormField, PageHeader, StatCard, Tabs, TextInput } from "@/components/admin-ui";
 import { financeApi } from "./finance.api";
 import type { Pnl, SalesRegister, Statement } from "./finance.api";
-import { dateTime, errorText, money, monthStart, SimpleTable, today } from "./kit";
+import { dateTime, errorText, money, monthStart, SimpleTable, today } from "@/features/panel/kit";
 
 type Tab = "register" | "pnl" | "statement";
 

@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Button, FormField, TextInput, useToast } from "@/components/admin-ui";
 import { AuthApiError } from "@/features/auth/services/auth-client";
-import { api } from "@/lib/api";
-import { formatDate } from "../../format";
+import { api } from "@/features/auth/services/staff-api";
+import { formatDate } from "@/lib/format";
 
 /*
  * The Prime card check at the counter (POST /membership/qr-cards/validate) and taking a card out of use

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { cspHeaders } from "@/lib/csp";
-import { PANELS, ROLE_PANEL_ORDER, panelModules } from "@/features/admin/panels";
+import { PANELS, ROLE_PANEL_ORDER, panelModules } from "@/features/panel/panels";
 
 /*
  * Role panel URLs are dynamic segments (app/panel/[panel]/[module]). With
@@ -34,7 +34,7 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      source: "/((?!_next/static|_next/image|favicon.ico|icons/|images/|manifest.json).*)",
+      source: "/((?!_next/static|_next/image|favicon.ico|icons/|images/|videos/|manifest.json).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import type { ReactNode } from "react";
-import { OfflineBanner, ToastProvider, themeInitScript } from "@femxo/ui";
+import { OfflineBanner, ThemeScript, ToastProvider } from "@femxo/ui";
 import { CartBar } from "@/features/cart/components/CartBar";
 import { CartProvider } from "@/features/cart/components/CartProvider";
 import { WishlistProvider } from "@/features/wishlist/components/WishlistProvider";
@@ -40,9 +40,9 @@ export const viewport: Viewport = {
 };
 
 /** The theme script needs this request's CSP nonce (set by proxy.ts), so it is read per request. */
-async function ThemeScript() {
+async function NoncedThemeScript() {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
-  return <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeInitScript }} />;
+  return <ThemeScript nonce={nonce} />;
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -50,7 +50,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
       <head>
         <Suspense fallback={null}>
-          <ThemeScript />
+          <NoncedThemeScript />
         </Suspense>
       </head>
       {/* Bottom padding keeps content clear of the phone bottom bar. */}

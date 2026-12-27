@@ -6,10 +6,10 @@ import { DeliveryPanel } from "@/features/delivery/DeliveryPanel";
 import type { DeliveryScreen } from "@/features/delivery/DeliveryPanel";
 import { DispatchPanel } from "@/features/dispatch/DispatchPanel";
 import type { DispatchScreen } from "@/features/dispatch/DispatchPanel";
-import { PANELS, ROLE_PANEL_ORDER, isPanelId, panelModules } from "@/features/admin/panels";
-import { STAFF_HOME_PANELS, STAFF_SCREEN_KEYS } from "@/features/finance/screen-keys";
-import { StaffScreen } from "@/features/finance/screens";
-import type { ModuleKey } from "@/features/admin/nav";
+import { PANELS, ROLE_PANEL_ORDER, isPanelId, panelModules } from "@/features/panel/panels";
+import { STAFF_HOME_PANELS, STAFF_SCREEN_KEYS } from "@/app/panel/[panel]/[module]/screen-keys";
+import { StaffScreen } from "@/app/panel/[panel]/[module]/screens";
+import type { ModuleKey } from "@/features/panel/nav";
 
 // Rendered after the in-browser session check; see ../layout.tsx.
 export const instant = false;

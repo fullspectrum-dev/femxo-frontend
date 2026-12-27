@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Badge, Card, CardHeader } from "@/components/admin-ui";
-import { api } from "@/lib/api";
-import { formatCount, formatDateTime } from "../format";
+import { api } from "@/features/auth/services/staff-api";
+import { formatCount, formatDateTime } from "@/lib/format";
 
 /*
  * How far the dashboard can be trusted: GET /dashboard/status (refresh cycle, backlog, stale) for anyone with

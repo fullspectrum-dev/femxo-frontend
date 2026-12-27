@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Badge, Button, Card, Drawer, ErrorState, PageHeader, SelectInput, StatCard, TextInput } from "@/components/admin-ui";
 import { financeApi } from "./finance.api";
 import type { OwnerType, Wallet } from "./finance.api";
-import { dateTime, errorText, money, SimpleTable, useAsync, usePaged } from "./kit";
+import { dateTime, errorText, money, SimpleTable, useAsync, usePaged } from "@/features/panel/kit";
 
 /** Wallets inside the user's territories, and the ledger of one: every movement, per bucket, with the balance after it. */
 export function LedgerScreen() {

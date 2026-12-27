@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
-import type { ModuleKey } from "../nav";
-import { usePanel } from "./PanelContext";
+import { api } from "@/features/auth/services/staff-api";
+import type { ModuleKey } from "@/features/panel/nav";
+import { usePanel } from "@/features/panel/PanelContext";
 
 /** The API's page size cap: counting more than one page would take many calls, so show "100+". */
 const PAGE = 100;

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { mockApi } from "./mock-api";
 
 // Read from the built app's own config, so new panels are covered without editing this list.
-import { PANELS, ROLE_PANEL_ORDER } from "../src/features/admin/panels";
+import { PANELS, ROLE_PANEL_ORDER } from "../src/features/panel/panels";
 
 test.describe("HTTP routing", () => {
   test("login page renders", async ({ page }) => {

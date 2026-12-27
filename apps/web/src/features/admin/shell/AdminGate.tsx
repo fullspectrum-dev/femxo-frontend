@@ -7,10 +7,10 @@ import type { ReactNode } from "react";
 import { AccessDenied, Button, Card, ErrorState, LoadingSkeleton, ToastProvider } from "@/components/admin-ui";
 import { RequireSession } from "@/features/auth";
 import type { AuthUser } from "@/features/auth";
-import { PANELS, canOpenPanel, homeFor } from "../panels";
-import type { PanelId } from "../panels";
+import { PANELS, canOpenPanel, homeFor } from "@/features/panel/panels";
+import type { PanelId } from "@/features/panel/panels";
 import { AdminShell } from "./AdminShell";
-import { PanelProvider } from "./PanelContext";
+import { PanelProvider } from "@/features/panel/PanelContext";
 import { useAccessSummary } from "./useAccessSummary";
 
 /** The Super Admin panel (/admin). */
