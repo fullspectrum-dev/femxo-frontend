@@ -6,6 +6,15 @@ import { THEME_STORAGE_KEY, themeInitScript } from "../theme-script";
 
 const THEME_CHANGE_EVENT = "femxo-theme-change";
 
+/** The saved choice, or null when there is none or storage is blocked (then the OS setting decides). */
+function savedTheme() {
+  try {
+    return window.localStorage.getItem(THEME_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
 function applyTheme(isDark: boolean) {
   document.documentElement.classList.toggle("dark", isDark);
   document.documentElement.style.colorScheme = isDark ? "dark" : "light";
@@ -18,7 +27,7 @@ function subscribeToTheme(onStoreChange: () => void) {
     return () => window.removeEventListener(THEME_CHANGE_EVENT, onStoreChange);
   }
   const handleSystemThemeChange = (event: MediaQueryListEvent) => {
-    if (window.localStorage.getItem(THEME_STORAGE_KEY) !== null) return;
+    if (savedTheme() !== null) return;
 
     applyTheme(event.matches);
     onStoreChange();
@@ -62,7 +71,11 @@ export function useIsDarkTheme() {
 export function toggleTheme() {
   const nextIsDark = !document.documentElement.classList.contains("dark");
   applyTheme(nextIsDark);
-  window.localStorage.setItem(THEME_STORAGE_KEY, nextIsDark ? "dark" : "light");
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, nextIsDark ? "dark" : "light");
+  } catch {
+    // Storage is blocked: the choice lasts for this visit.
+  }
   window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
 }
 
@@ -73,12 +86,7 @@ export function toggleTheme() {
  */
 export function ThemeScript({ nonce }: { nonce?: string }) {
   useLayoutEffect(() => {
-    let saved: string | null = null;
-    try {
-      saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    } catch {
-      // Storage is blocked: follow the OS setting.
-    }
+    const saved = savedTheme();
     applyTheme(saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
   }, []);
 
@@ -104,11 +112,9 @@ export function ThemeToggle({ className }: { className?: string } = {}) {
       title={`Switch to ${isDark ? "light" : "dark"} mode`}
       className={className ?? "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-ink transition-colors hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-focus"}
     >
-      {isDark ? (
-        <Sun aria-hidden="true" className="size-[18px]" />
-      ) : (
-        <Moon aria-hidden="true" className="size-[18px]" />
-      )}
+      {/* The theme class picks the icon, so it is right from the first paint, before React knows the theme. */}
+      <Sun aria-hidden="true" className="hidden size-[18px] dark:block" />
+      <Moon aria-hidden="true" className="size-[18px] dark:hidden" />
     </button>
   );
 }

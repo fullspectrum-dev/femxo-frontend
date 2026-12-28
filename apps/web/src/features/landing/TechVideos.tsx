@@ -5,15 +5,14 @@ const VIDEOS = [
 
 export function TechVideos() {
   return (
-    <section className="relative py-12 sm:py-16" aria-labelledby="demo-heading">
-      <div className="mx-auto w-full max-w-[1600px] px-3 sm:px-6">
-        <div className="mb-8 text-center sm:mb-10">
-          <p className="eyebrow mb-3">Live demos</p>
+    <section className="band section-padding" aria-labelledby="demo-heading">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-8">
           <h2
             id="demo-heading"
-            className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl"
+            className="section-title"
           >
-            See Femxo <span className="text-gold">in action</span>
+            See Femxo in action
           </h2>
         </div>
         <div className="grid gap-4 md:grid-cols-2 md:gap-6">
@@ -22,7 +21,7 @@ export function TechVideos() {
             // video is scaled up inside the frame so only the window shows.
             <div
               key={video.src}
-              className="relative aspect-video overflow-hidden rounded-2xl"
+              className="relative aspect-video overflow-hidden rounded-xl border border-border"
             >
               <video
                 src={video.src}

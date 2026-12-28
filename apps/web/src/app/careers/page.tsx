@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Boxes, Code2, HeartHandshake, MapPin, Phone } from "lucide-react";
+import { ArrowRight, Phone } from "lucide-react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Container } from "@/components/shared/Container";
@@ -14,19 +14,16 @@ export const metadata: Metadata = {
 
 const TEAMS = [
   {
-    icon: Code2,
     title: "Femxo Tech",
     description: "Build the ERP, apps and AI tools that dealers and shop owners use every day.",
   },
   {
-    icon: Boxes,
     title: "Distribution and operations",
     description: "Grow the dealer and sub-dealer network, district by district.",
   },
   {
-    icon: HeartHandshake,
     title: "Onboarding and support",
-    description: "Help entrepreneurs - especially women in towns and villages - get started with digital tools.",
+    description: "Help entrepreneurs, especially women in towns and villages, get started with digital tools.",
   },
 ];
 
@@ -35,12 +32,11 @@ export default function CareersPage() {
     <>
       <Header />
       <main className="flex-1">
-        <section className="ink band-ink relative overflow-hidden pb-16 pt-32 sm:pb-20 sm:pt-36 lg:pt-40">
-          <div aria-hidden="true" className="dot-grid absolute inset-0 opacity-50" />
-          <Container className="relative">
+        <section className="pb-16 pt-28 sm:pb-20 sm:pt-32">
+          <Container>
             <p className="eyebrow">Careers at Femxo</p>
-            <h1 className="mt-4 max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              Help Bihar&rsquo;s local businesses <span className="text-gold">go digital.</span>
+            <h1 className="mt-4 max-w-3xl text-balance font-display text-4xl font-semibold leading-[1.05] tracking-tight text-foreground sm:text-5xl">
+              Help Bihar&rsquo;s local businesses go digital
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               We&rsquo;re a Raxaul-based team connecting commerce, distribution and technology across
@@ -52,20 +48,17 @@ export default function CareersPage() {
           </Container>
         </section>
 
-        <section className="section-padding">
+        <section className="band section-padding">
           <Container>
             <SectionHeading
               eyebrow="Where you can make an impact"
               title="Work that reaches every village"
               subtitle="From the software behind daily operations to the people who help businesses adopt it."
             />
-            <div className="mt-10 grid gap-5 md:grid-cols-3">
-              {TEAMS.map(({ icon: Icon, title, description }) => (
-                <article key={title} className="card-raised rounded-3xl p-6">
-                  <span className="icon-tile">
-                    <Icon size={18} aria-hidden="true" />
-                  </span>
-                  <h3 className="mt-5 font-display text-lg font-bold text-foreground">{title}</h3>
+            <div className="mt-10 grid gap-8 md:grid-cols-3">
+              {TEAMS.map(({ title, description }) => (
+                <article key={title} className="border-t border-border pt-5">
+                  <h3 className="font-display text-lg font-semibold text-foreground">{title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
                 </article>
               ))}
@@ -73,20 +66,17 @@ export default function CareersPage() {
           </Container>
         </section>
 
-        <section id="open-roles" className="section-padding scroll-mt-16 pt-0 sm:pt-0 lg:pt-0">
-          <Container size="narrow">
-            <div className="card-raised rounded-3xl p-7 text-center sm:p-10">
-              <span className="icon-tile-gold mx-auto">
-                <MapPin size={18} aria-hidden="true" />
-              </span>
-              <h2 className="mt-5 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <section id="open-roles" className="section-padding scroll-mt-16">
+          <Container>
+            <div className="max-w-2xl">
+              <h2 className="section-title">
                 Open positions
               </h2>
-              <p className="mx-auto mt-3 max-w-xl leading-relaxed text-muted-foreground">
+              <p className="mt-3 max-w-xl leading-relaxed text-muted-foreground">
                 No roles are listed right now. If you&rsquo;d like to work with us, call and tell us about
                 yourself.
               </p>
-              <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <a href={CONTACT.phoneHref} className="btn-gold">
                   <Phone size={16} aria-hidden="true" /> Call {CONTACT.phone}
                 </a>

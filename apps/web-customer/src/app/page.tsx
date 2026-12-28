@@ -98,21 +98,21 @@ export default async function HomePage() {
 }
 
 /**
- * The opening of the home page: two flat colour blocks, one job each (shop, or join Prime). A live campaign's hero
+ * The opening of the home page: one brand block to shop from, with Prime beside it. A live campaign's hero
  * takes the first block, on the campaign colour; with none, it is the store's own.
  */
 function HomeHero({ hero }: { hero?: Extract<Placement, { type: "hero" }> | null }) {
   return (
-    <section aria-labelledby="hero-title" className="mx-auto grid w-full max-w-7xl gap-3 px-4 pt-4 md:grid-cols-[1.6fr_1fr]">
+    <section aria-labelledby="hero-title" className="mx-auto grid w-full max-w-7xl gap-3 px-4 pt-4 md:grid-cols-[2fr_1fr]">
       {hero ? (
         <div className="flex flex-col justify-between gap-4 rounded-card bg-campaign p-5 text-on-campaign md:gap-6 md:p-8" data-testid="campaign-hero">
           <div className="grid gap-2">
-            <h2 id="hero-title" className="max-w-md font-display text-2xl font-bold leading-[1.1] tracking-tight md:text-5xl">
+            <h2 id="hero-title" className="max-w-md text-balance font-display text-2xl font-semibold leading-[1.1] tracking-tight md:text-[2.75rem]">
               {hero.title}
             </h2>
             {hero.subtitle ? <p className="hidden max-w-md text-base text-on-campaign/85 md:block">{hero.subtitle}</p> : null}
           </div>
-          <Link href={hero.cta.href} className={buttonClasses({ variant: "gold", size: "md", className: "w-max md:h-13 md:px-6 md:text-base" })}>
+          <Link href={hero.cta.href} className={buttonClasses({ variant: "gold", size: "md", className: "w-max" })}>
             {hero.cta.label}
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
@@ -120,13 +120,12 @@ function HomeHero({ hero }: { hero?: Extract<Placement, { type: "hero" }> | null
       ) : (
         <div className="flex flex-col justify-between gap-4 rounded-card bg-brand p-5 text-white md:gap-6 md:p-8">
           <div className="grid gap-2">
-            <p className="hidden font-display text-sm font-medium text-white/80 md:block">Femxo store</p>
-            <h2 id="hero-title" className="max-w-md font-display text-2xl font-bold leading-[1.1] tracking-tight md:text-5xl">
+            <h2 id="hero-title" className="max-w-md text-balance font-display text-2xl font-semibold leading-[1.1] tracking-tight md:text-[2.75rem]">
               Daily needs, delivered across Bihar.
             </h2>
             <p className="hidden max-w-md text-base text-white/85 md:block">Staples, spices, snacks and home care at honest prices.</p>
           </div>
-          <Link href="/search?sort=discount" className={buttonClasses({ variant: "gold", size: "md", className: "w-max md:h-13 md:px-6 md:text-base" })}>
+          <Link href="/search?sort=discount" className={buttonClasses({ variant: "gold", size: "md", className: "w-max" })}>
             Shop today&apos;s deals
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
@@ -134,16 +133,16 @@ function HomeHero({ hero }: { hero?: Extract<Placement, { type: "hero" }> | null
       )}
       <Link
         href="/prime"
-        className="group flex items-center gap-3 rounded-card bg-gold px-4 py-3 text-on-gold transition-[filter] duration-150 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:flex-col md:items-start md:justify-between md:gap-4 md:p-8"
+        className="group flex items-center gap-3 rounded-card border border-line bg-surface px-4 py-3 text-ink transition-colors duration-150 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:flex-col md:items-start md:gap-3 md:p-8"
       >
-        <Crown size={28} aria-hidden="true" className="flex-none md:size-8" />
-        <span className="grid flex-1 gap-1">
-          <span className="font-display text-base font-bold leading-tight md:text-2xl">Prime prices on everything</span>
-          <span className="text-xs md:text-sm">Member prices on your orders.</span>
+        <Crown size={24} strokeWidth={1.8} aria-hidden="true" className="flex-none text-gold-deep" />
+        <span className="grid flex-1 content-start gap-1">
+          <span className="font-display text-base font-semibold leading-tight md:text-2xl">Prime prices on everything</span>
+          <span className="text-xs text-ink-muted md:text-sm">Member prices on your orders.</span>
         </span>
-        <span className="flex flex-none items-center gap-1 font-display text-sm font-semibold">
+        <span className="flex flex-none items-center gap-1 font-display text-sm font-semibold text-primary">
           <span className="hidden md:inline">See plans</span>
-          <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-150 group-hover:translate-x-0.5" />
+          <ArrowRight size={16} aria-hidden="true" />
         </span>
       </Link>
     </section>
@@ -155,19 +154,15 @@ const VALUES = [
   { icon: ShieldCheck, title: "GST included", text: "The price you see is the price you pay" },
 ] as const;
 
-/** Three plain facts about shopping here, each one true of the store today. */
+/** Plain facts about shopping here, each one true of the store today. */
 function ValueStrip() {
   return (
-    <ul className="mx-auto grid w-full max-w-7xl grid-cols-2 gap-2 px-4 pt-3 md:gap-3">
+    <ul className="mx-auto flex w-full max-w-7xl flex-wrap gap-x-8 gap-y-1 px-4 pt-4 text-sm">
       {VALUES.map(({ icon: Icon, title, text }) => (
-        <li key={title} className="flex items-center gap-2 rounded-control border border-line bg-surface p-2 md:gap-3 md:rounded-card md:p-4">
-          <span className="grid size-7 flex-none place-items-center rounded-lg bg-primary-soft text-primary md:size-9 md:rounded-control">
-            <Icon size={16} aria-hidden="true" />
-          </span>
-          <span className="grid leading-tight">
-            <span className="font-display text-[11px] font-semibold leading-tight md:text-sm">{title}</span>
-            <span className="hidden text-xs text-ink-muted md:block">{text}</span>
-          </span>
+        <li key={title} className="flex items-center gap-2">
+          <Icon size={16} strokeWidth={1.8} aria-hidden="true" className="flex-none text-primary" />
+          <span className="font-medium">{title}</span>
+          <span className="hidden text-ink-muted md:inline">{text}</span>
         </li>
       ))}
     </ul>
@@ -184,12 +179,12 @@ function DepartmentSection({ department, aisles, products }: { department: Categ
   return (
     <section aria-labelledby={headingId} className="mx-auto w-full max-w-7xl px-4 pt-6">
       <div className="mb-3 flex items-end justify-between gap-4">
-        <h2 id={headingId} className="font-display text-xl font-bold tracking-tight md:text-2xl">
+        <h2 id={headingId} className="font-display text-xl font-semibold tracking-tight md:text-2xl">
           {department.name}
         </h2>
         <Link
           href={`/c/${department.slug}`}
-          className="inline-flex h-9 items-center whitespace-nowrap rounded-full bg-primary-soft px-4 font-display text-sm font-semibold text-primary transition-colors duration-150 hover:bg-primary hover:text-on-primary focus-visible:outline-2 focus-visible:outline-focus"
+          className="inline-flex h-9 items-center whitespace-nowrap rounded-control font-display text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-focus"
         >
           See all
         </Link>
@@ -199,7 +194,7 @@ function DepartmentSection({ department, aisles, products }: { department: Categ
           {aisles.map((aisle) => (
             <li key={aisle.id}>
               <Link href={`/c/${aisle.slug}`} className="group grid gap-1.5 rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-                <span className="relative aspect-square overflow-hidden rounded-[14px] bg-surface-sunken ring-1 ring-line transition-transform duration-150 group-active:scale-95 motion-reduce:transition-none">
+                <span className="relative aspect-square overflow-hidden rounded-card bg-surface-sunken ring-1 ring-line transition-transform duration-150 group-active:scale-95 motion-reduce:transition-none">
                   <Image src={aisle.image} alt="" fill sizes="(min-width: 1024px) 12vw, 22vw" className="object-cover" />
                 </span>
                 <span className="line-clamp-2 text-center text-[11px] font-semibold leading-tight text-ink md:text-xs">{aisle.name}</span>

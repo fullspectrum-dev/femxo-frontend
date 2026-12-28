@@ -71,7 +71,7 @@ export function ChangePasswordForm({ user }: { user: AuthUser }) {
   return (
     <form className="space-y-5" noValidate onSubmit={form.handleSubmit(onSubmit)}>
       {user.mustChangePassword && (
-        <div className="flex gap-3 rounded-2xl border border-gold-400/50 bg-gold-400/10 p-4 text-sm leading-relaxed text-foreground">
+        <div className="flex gap-3 rounded-lg border border-border bg-secondary p-4 text-sm leading-relaxed text-foreground">
           <ShieldAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-gold" />
           <p>
             <span className="font-semibold">Your admin set a temporary password.</span> Choose your own to

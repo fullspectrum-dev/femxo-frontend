@@ -199,7 +199,7 @@ export function DataTable<R>({
           {/* Narrow: one card per row */}
           <ul className="grid gap-3 p-3 @xl:hidden" aria-label={label}>
             {rows.map((row) => (
-              <li key={getRowId(row)} className="rounded-[16px] border border-[var(--fx-border)] bg-[var(--fx-surface)] p-4 shadow-[var(--fx-shelf-control)]">
+              <li key={getRowId(row)} className="rounded-[12px] border border-[var(--fx-border)] bg-[var(--fx-surface)] p-4">
                 <div className="flex items-start justify-between gap-3">
                   <p className="min-w-0 font-semibold">{primary?.render(row)}</p>
                   {statusColumn && statusColumn !== primary ? statusColumn.render(row) : null}

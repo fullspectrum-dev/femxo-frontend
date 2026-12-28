@@ -34,8 +34,8 @@ export function AuthField({
       </label>
       <div
         className={cn(
-          "flex h-12 items-center gap-2 rounded-xl border bg-card px-3.5 transition-[border-color,box-shadow]",
-          "focus-within:border-primary focus-within:shadow-[0_0_0_4px_hsl(var(--primary)/0.14)]",
+          "flex h-11 items-center gap-2 rounded-lg border bg-card px-3.5 transition-[border-color,box-shadow]",
+          "focus-within:border-ring focus-within:ring-1 focus-within:ring-ring",
           error ? "border-red-500/70" : "border-input"
         )}
       >

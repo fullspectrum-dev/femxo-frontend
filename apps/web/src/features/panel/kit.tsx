@@ -16,6 +16,12 @@ export const statusOf = (error: unknown) => (error instanceof AuthApiError ? err
 export const isNetworkError = (error: unknown) =>
   error instanceof AuthApiError ? error.code === "NETWORK" || error.code === "TIMEOUT" : error instanceof TypeError;
 
+/** A backend code as words: "written_off" → "Written off". */
+export const words = (code: string) => {
+  const text = code.replace(/_/g, " ").trim();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+
 /** 123456 → "₹1,234.56" (exact, never rounded: finance figures must add up). */
 export function money(paise: number | null | undefined): string {
   if (paise === null || paise === undefined) return "—";

@@ -1,8 +1,6 @@
 export interface NavLink {
   label: string;
   href: string;
-  /** Drawn as a gold pill so it stands out from the other links. */
-  highlight?: boolean;
 }
 
 /** The live site. Canonical URLs, the sitemap and structured data use it. */
@@ -31,7 +29,7 @@ export const NAV_LINKS: readonly NavLink[] = [
   { label: "Why Femxo", href: "#why" },
   { label: "Network", href: "#entrepreneurs" },
   { label: "Platform", href: "#platform" },
-  { label: "Femxo Tech", href: "#tech", highlight: true },
+  { label: "Femxo Tech", href: "#tech" },
   { label: "Women", href: "#women" },
   { label: "Roadmap", href: "#roadmap" },
 ];

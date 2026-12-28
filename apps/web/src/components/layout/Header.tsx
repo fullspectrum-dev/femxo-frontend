@@ -35,16 +35,13 @@ export function Header() {
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 overflow-x-clip text-foreground transition-[background-color,box-shadow,border-color] duration-300",
-        // Over the hero the header sits on the dark band, so it borrows the
-        // dark palette; once solid it follows the page theme.
-        isSolid
-          ? "border-b border-border/60 bg-background/90 shadow-sm backdrop-blur-xl"
-          : "ink border-b border-transparent bg-transparent"
+        "fixed inset-x-0 top-0 z-50 overflow-x-clip text-foreground transition-[background-color,border-color] duration-150",
+        "border-b",
+        isSolid ? "border-border bg-background" : "border-transparent bg-transparent"
       )}
     >
       <Container>
-        <div className="flex h-16 items-center justify-between gap-2 min-[480px]:gap-3 lg:h-20">
+        <div className="flex h-16 items-center justify-between gap-2 min-[480px]:gap-3 lg:h-[4.5rem]">
           <Logo priority />
 
           <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex" aria-label="Main">
@@ -52,14 +49,8 @@ export function Header() {
               <Link
                 key={link.href}
                 href={sectionHref(link.href)}
-                className={cn(
-                  "whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition-colors xl:px-3.5",
-                  link.highlight
-                    ? "mx-1 inline-flex items-center gap-2 rounded-full border border-gold-400/60 bg-gold-400/10 font-semibold text-gold hover:bg-gold-400/20"
-                    : "text-muted-foreground hover:bg-secondary/70 hover:text-foreground"
-                )}
+                className="whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground xl:px-3.5"
               >
-                {link.highlight && <HighlightDot />}
                 {link.label}
               </Link>
             ))}
@@ -78,13 +69,13 @@ export function Header() {
                 {/* The storefront is its own site, so this is a plain link, not a client-side navigation. */}
                 <a
                   href={CUSTOMER_SIGN_IN_URL}
-                  className="hidden h-10 items-center rounded-xl px-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary/70 xl:inline-flex"
+                  className="hidden h-10 items-center rounded-lg px-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary/70 xl:inline-flex"
                 >
                   Customer sign in
                 </a>
                 <Link
                   href="/login"
-                  className="hidden h-10 items-center rounded-xl px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/70 hover:text-foreground xl:inline-flex"
+                  className="hidden h-10 items-center rounded-lg px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/70 hover:text-foreground xl:inline-flex"
                 >
                   Staff sign in
                 </Link>
@@ -98,7 +89,7 @@ export function Header() {
             </Link>
             <button
               onClick={() => setIsMobileOpen(!isMobileOpen)}
-              className="flex size-10 items-center justify-center rounded-xl text-inherit transition-colors hover:bg-secondary/70 lg:hidden"
+              className="flex size-10 items-center justify-center rounded-lg text-inherit transition-colors hover:bg-secondary/70 lg:hidden"
               aria-label={isMobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={isMobileOpen}
               aria-controls="mobile-navigation"
@@ -114,7 +105,7 @@ export function Header() {
         aria-hidden={!isMobileOpen}
         inert={!isMobileOpen}
         className={cn(
-          "grid overflow-hidden border-border/60 bg-background shadow-xl transition-[grid-template-rows,opacity] duration-300 ease-out lg:hidden",
+          "grid overflow-hidden border-border/60 bg-background transition-[grid-template-rows,opacity] duration-300 ease-out lg:hidden",
           isMobileOpen
             ? "grid-rows-[1fr] border-t opacity-100"
             : "pointer-events-none grid-rows-[0fr] opacity-0"
@@ -128,14 +119,8 @@ export function Header() {
                   key={link.href}
                   href={sectionHref(link.href)}
                   onClick={() => setIsMobileOpen(false)}
-                  className={cn(
-                    "rounded-lg px-4 py-3 text-base font-medium transition-colors",
-                    link.highlight
-                      ? "flex items-center gap-2.5 border border-gold-400/50 bg-gold-400/10 font-semibold text-gold"
-                      : "text-foreground hover:bg-secondary/70"
-                  )}
+                  className="rounded-lg px-3 py-3 text-base font-medium text-foreground transition-colors hover:bg-secondary/70"
                 >
-                  {link.highlight && <HighlightDot />}
                   {link.label}
                 </Link>
               ))}
@@ -165,15 +150,5 @@ export function Header() {
         </div>
       </div>
     </header>
-  );
-}
-
-/** A small pulsing gold dot that marks the highlighted nav link. */
-function HighlightDot() {
-  return (
-    <span aria-hidden="true" className="relative flex size-2">
-      <span className="animate-ping-soft absolute inset-0 rounded-full bg-gold-400" />
-      <span className="relative size-2 rounded-full bg-gold-400" />
-    </span>
   );
 }

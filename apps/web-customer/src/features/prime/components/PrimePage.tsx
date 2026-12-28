@@ -29,7 +29,7 @@ function PlanCard({ plan, verb, highlight, busy, onChoose }: { plan: PrimePlan; 
           Best value
         </Badge>
       ) : null}
-      <h3 className="font-display text-xl font-bold">{plan.name}</h3>
+      <h3 className="font-display text-xl font-semibold">{plan.name}</h3>
       <p>
         <span className="text-3xl font-bold">{formatINR(plan.pricePaise)}</span>
         <span className="text-sm text-ink-muted"> for {plan.durationDays} days</span>
@@ -190,14 +190,14 @@ export function PrimePage({ prime, auth, orders }: { prime?: PrimeApi; auth?: Au
   const verb = active ? "Extend with" : "Join";
 
   return (
-    <section className="mx-auto w-full max-w-5xl px-4 py-8">
-      <div className="mb-6 grid gap-2 text-center">
-        <p className="mx-auto inline-flex items-center gap-2 rounded-full bg-gold-soft px-3 py-1 text-sm font-semibold">
+    <section className="mx-auto w-full max-w-7xl px-4 py-8 [&>*]:max-w-5xl">
+      <div className="mb-6 grid gap-2">
+        <p className="inline-flex items-center gap-2 text-sm font-medium">
           <Crown size={16} className="text-gold-deep" aria-hidden="true" />
           Femxo Prime
         </p>
-        <h1 className="font-display text-3xl font-bold md:text-4xl">Pay less, every day</h1>
-        <p className="mx-auto max-w-xl text-ink-muted">Member prices on the Femxo store.</p>
+        <h1 className="font-display text-3xl font-semibold md:text-4xl">Pay less, every day</h1>
+        <p className="max-w-xl text-ink-muted">Member prices on the Femxo store.</p>
       </div>
 
       <div className="mb-4 grid gap-3" aria-live="polite">
@@ -222,7 +222,7 @@ export function PrimePage({ prime, auth, orders }: { prime?: PrimeApi; auth?: Au
         </div>
       ) : null}
 
-      <h2 className="mb-4 font-display text-2xl font-bold">{active ? "Extend your Prime" : "Choose a plan"}</h2>
+      <h2 className="mb-4 font-display text-2xl font-semibold">{active ? "Extend your Prime" : "Choose a plan"}</h2>
       {!plans ? (
         <div role="status" className="grid gap-4 md:grid-cols-3">
           <span className="sr-only">Loading plans…</span>

@@ -126,7 +126,7 @@ export function CartPage() {
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-6">
-      <h1 className="mb-4 font-display text-2xl font-bold md:text-3xl">Your cart</h1>
+      <h1 className="mb-4 font-display text-2xl font-semibold md:text-3xl">Your cart</h1>
       {notice ? (
         <div role="status" className="mb-4 flex items-center justify-between gap-3 rounded-control bg-info-soft px-4 py-3 text-sm text-info">
           <p>{notice}</p>

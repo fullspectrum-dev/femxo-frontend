@@ -67,7 +67,7 @@ export function ProductBuyBox({ product, products }: { product: ProductDetail; p
         <div className="grid gap-1.5">
           <p className="text-sm font-medium text-ink-muted">{product.brand.name}</p>
           <div className="flex items-start justify-between gap-3">
-            <h1 className="font-display text-2xl font-bold leading-tight md:text-3xl">{product.name}</h1>
+            <h1 className="font-display text-2xl font-semibold leading-tight md:text-3xl">{product.name}</h1>
             <WishlistButton product={product} className="flex-none border border-line" />
           </div>
           <div className="flex flex-wrap items-center gap-2">

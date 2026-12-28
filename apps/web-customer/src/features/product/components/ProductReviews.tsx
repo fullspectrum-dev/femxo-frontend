@@ -186,7 +186,7 @@ export function ProductReviews({ productId, productName, initial, products }: { 
   return (
     <section id="reviews" aria-labelledby="reviews-heading" className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 py-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="reviews-heading" className="font-display text-xl font-bold md:text-2xl">
+        <h2 id="reviews-heading" className="font-display text-xl font-semibold md:text-2xl">
           Ratings &amp; reviews
         </h2>
         {status === "signed-in" ? (

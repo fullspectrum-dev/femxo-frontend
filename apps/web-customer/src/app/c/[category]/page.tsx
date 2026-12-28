@@ -97,7 +97,7 @@ export default async function CategoryPage({ params }: PageProps<"/c/[category]"
             </li>
           </ol>
         </nav>
-        <h1 className="font-display text-xl font-bold tracking-tight md:text-3xl">{category.name}</h1>
+        <h1 className="font-display text-xl font-semibold tracking-tight md:text-3xl">{category.name}</h1>
       </div>
 
       <div className={cn("mt-3", rail.length > 0 && "grid grid-cols-[5.25rem_minmax(0,1fr)] md:grid-cols-[13rem_minmax(0,1fr)] md:gap-6")}>

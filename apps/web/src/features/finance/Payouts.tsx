@@ -7,7 +7,7 @@ import { useAuthSession } from "@/features/auth";
 import { idempotencyKey } from "@/features/auth/services/staff-api";
 import { financeApi, PAYOUT_STATUSES } from "./finance.api";
 import type { OwnerType, Payout, PayoutAccount, PayoutStatus } from "./finance.api";
-import { dateTime, errorCodeOf, errorText, money, SimpleTable, toPaise, useCan, usePaged } from "@/features/panel/kit";
+import { dateTime, errorCodeOf, errorText, money, SimpleTable, toPaise, useCan, usePaged, words } from "@/features/panel/kit";
 
 const TONE: Record<PayoutStatus, BadgeTone> = { requested: "warning", approved: "info", processing: "info", paid: "success", rejected: "error", failed: "error" };
 const OWNER: Record<OwnerType, string> = { dealer: "Dealer", sub_dealer: "Sub-Dealer" };
@@ -86,7 +86,7 @@ function PayoutQueue() {
             <option value="">All statuses</option>
             {PAYOUT_STATUSES.map((s) => (
               <option key={s} value={s}>
-                {s}
+                {words(s)}
               </option>
             ))}
           </SelectInput>
@@ -98,11 +98,11 @@ function PayoutQueue() {
         rowKey={(p) => p.id}
         empty={list.loading ? "Loading…" : "No payouts."}
         cols={[
-          { header: "Owner", cell: (p) => <><div className="font-medium">{p.ownerId}</div><div className="text-[12px] fx-muted">{OWNER[p.ownerType]}</div></> },
+          { header: "Owner", cell: (p) => <><div className="whitespace-nowrap font-medium">{p.ownerId}</div><div className="text-[12px] fx-muted">{OWNER[p.ownerType]}</div></> },
           { header: "Amount", align: "right", cell: (p) => money(p.amountPaise) },
           { header: "Note", hideOnMobile: true, cell: (p) => <>{p.note}{p.failureReason ? <div className="text-[12px] fx-muted">{p.failureReason}</div> : null}{p.utr ? <div className="text-[12px] fx-muted">UTR {p.utr}</div> : null}</> },
           { header: "Requested", hideOnMobile: true, cell: (p) => dateTime(p.createdAt) },
-          { header: "Status", cell: (p) => <Badge tone={TONE[p.status]}>{p.status}</Badge> },
+          { header: "Status", cell: (p) => <Badge tone={TONE[p.status]}>{words(p.status)}</Badge> },
           {
             header: "",
             cell: (p) => {

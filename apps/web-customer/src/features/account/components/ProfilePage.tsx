@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -63,13 +64,14 @@ function ProfileForm({ auth }: { auth?: AuthApi }) {
 /** Name and email. The mobile number is the sign-in, so it is shown but not edited. */
 export function ProfilePage({ auth }: { auth?: AuthApi }) {
   return (
-    <section className="mx-auto w-full max-w-xl px-4 py-6">
+    <section className="mx-auto w-full max-w-7xl px-4 py-6 [&>*]:max-w-xl">
       <p className="mb-2 text-sm">
-        <Link href="/account" className="font-semibold text-primary hover:underline">
-          ← Account
+        <Link href="/account" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+          <ArrowLeft size={16} aria-hidden="true" />
+          Account
         </Link>
       </p>
-      <h1 className="mb-4 font-display text-2xl font-bold">Your profile</h1>
+      <h1 className="mb-4 font-display text-2xl font-semibold">Your profile</h1>
       <RequireCustomer>
         <ProfileForm auth={auth} />
       </RequireCustomer>

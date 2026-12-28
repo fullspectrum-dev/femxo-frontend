@@ -1,4 +1,4 @@
-import { Crown } from "lucide-react";
+import { ArrowRight, Crown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { t } from "@/i18n";
@@ -33,7 +33,8 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-8 px-4 py-10 md:grid-cols-[1.4fr_1fr_1fr_1.4fr] md:gap-8">
         <div className="col-span-2 grid content-start gap-3 md:col-span-1">
           <Link href="/" className="flex w-max items-center gap-2 rounded-control focus-visible:outline-2 focus-visible:outline-focus">
-            <Image src="/images/femxo-mark.png" alt="" width={390} height={570} sizes="20px" className="h-7 w-auto" />
+            <Image src="/images/femxo-mark.png" alt="" width={390} height={570} sizes="20px" className="h-7 w-auto dark:hidden" />
+            <Image src="/images/femxo-mark-white.png" alt="" width={390} height={570} sizes="20px" className="hidden h-7 w-auto dark:block" />
             <span className="font-display text-lg font-bold text-primary">Femxo</span>
           </Link>
           <p className="max-w-xs text-sm text-ink-muted">Staples and daily needs, delivered across Bihar. All prices include GST.</p>
@@ -63,7 +64,9 @@ export function Footer() {
             {t("shell.footer.prime")}
           </span>
           <span className="text-sm text-white/85">Member prices on the Femxo store.</span>
-          <span className="mt-1 font-display text-sm font-semibold text-gold">See plans →</span>
+          <span className="mt-1 inline-flex items-center gap-1 font-display text-sm font-semibold text-gold">
+            See plans <ArrowRight size={16} aria-hidden="true" />
+          </span>
         </Link>
       </div>
       <div className="border-t border-line">

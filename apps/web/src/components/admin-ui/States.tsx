@@ -1,4 +1,4 @@
-import { CircleAlert, Hexagon, Lock } from "lucide-react";
+import { CircleAlert, Inbox, Lock } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -46,7 +46,7 @@ export function EmptyState({ title, message, action }: { title: string; message:
     <StateFrame
       icon={
         <span className="fx-state-icon fx-state-icon--primary" aria-hidden="true">
-          <Hexagon size={20} />
+          <Inbox size={20} />
         </span>
       }
       title={title}

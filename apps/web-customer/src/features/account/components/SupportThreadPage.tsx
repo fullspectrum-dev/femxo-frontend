@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -83,7 +84,7 @@ function Thread({ id, support }: { id: string; support?: SupportApi }) {
   return (
     <div className="grid gap-4">
       <div className="grid gap-1">
-        <h2 className="flex flex-wrap items-center gap-2 text-lg font-bold">
+        <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold">
           {ticket.subject}
           <Badge tone={status.tone}>{status.label}</Badge>
         </h2>
@@ -125,10 +126,11 @@ export function SupportThreadPage({ ticketId, support }: { ticketId?: string; su
   const params = useParams<{ id: string }>();
   const id = ticketId ?? params.id;
   return (
-    <section className="mx-auto w-full max-w-2xl px-4 py-6">
+    <section className="mx-auto w-full max-w-7xl px-4 py-6 [&>*]:max-w-2xl">
       <p className="mb-2 text-sm">
-        <Link href="/account/support" className="font-semibold text-primary hover:underline">
-          ← All requests
+        <Link href="/account/support" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+          <ArrowLeft size={16} aria-hidden="true" />
+          All requests
         </Link>
       </p>
       <h1 className="sr-only">Support request</h1>

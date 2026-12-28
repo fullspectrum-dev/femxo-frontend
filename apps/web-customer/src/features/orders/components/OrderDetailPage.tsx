@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Clock } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
@@ -144,7 +144,7 @@ function Order({ id, api }: { id: string; api?: OrdersApi }) {
         <div role="status" data-testid="order-confirmation" className="flex items-start gap-3 rounded-card border border-success bg-success-soft px-4 py-4">
           <CheckCircle2 size={24} className="mt-0.5 flex-none text-success" aria-hidden="true" />
           <div className="grid gap-1">
-            <h2 className="font-display text-lg font-bold">Thank you, your order is placed!</h2>
+            <h2 className="font-display text-lg font-semibold">Thank you, your order is placed!</h2>
             <p className="text-sm">
               Order <strong>{order.orderNumber}</strong> is confirmed.{" "}
               {order.paymentMethod === "cod" ? `Keep ${formatINR(order.totalPaise)} ready to pay when it arrives.` : "Your payment was received."}
@@ -162,7 +162,7 @@ function Order({ id, api }: { id: string; api?: OrdersApi }) {
 
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="grid gap-1">
-          <h1 className="font-display text-2xl font-bold md:text-3xl">Order {order.orderNumber}</h1>
+          <h1 className="font-display text-2xl font-semibold md:text-3xl">Order {order.orderNumber}</h1>
           <p className="text-sm text-ink-muted">Placed {DATE.format(new Date(order.placedAt))}</p>
         </div>
         <Badge tone={display.tone} className="text-sm">
@@ -341,10 +341,11 @@ function Order({ id, api }: { id: string; api?: OrdersApi }) {
 export function OrderDetailPage({ api }: { api?: OrdersApi }) {
   const { id } = useParams<{ id: string }>();
   return (
-    <section className="mx-auto w-full max-w-5xl px-4 py-6">
+    <section className="mx-auto w-full max-w-7xl px-4 py-6 [&>*]:max-w-5xl">
       <p className="mb-3 text-sm">
-        <Link href="/orders" className="font-semibold text-primary hover:underline">
-          ← Your orders
+        <Link href="/orders" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+          <ArrowLeft size={16} aria-hidden="true" />
+          Your orders
         </Link>
       </p>
       <RequireCustomer>

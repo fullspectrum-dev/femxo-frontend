@@ -95,7 +95,7 @@ export function AdminShell({ user, children }: { user: AuthUser; children: React
             <button
               type="button"
               aria-label="Close navigation"
-              className="absolute right-3 top-5 grid h-9 w-9 place-items-center rounded-[10px] text-white/80 hover:bg-white/10"
+              className="absolute right-3 top-5 grid h-9 w-9 place-items-center rounded-[10px] text-[var(--fx-side-muted)] hover:bg-[var(--fx-side-hover)]"
               onClick={() => setDrawerOpen(false)}
             >
               <X size={18} aria-hidden="true" />

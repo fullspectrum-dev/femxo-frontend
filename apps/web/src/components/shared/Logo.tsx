@@ -38,10 +38,10 @@ export function Logo({ className, priority }: LogoProps) {
         />
       </span>
       <span className="flex flex-col leading-none">
-        <span className="font-display text-xl font-bold tracking-tight text-foreground">
+        <span className="font-display text-xl font-semibold tracking-tight text-foreground">
           Femxo
         </span>
-        <span className="mt-1 text-[8px] font-semibold uppercase tracking-[0.08em] text-muted-foreground min-[360px]:text-[9px] min-[360px]:tracking-[0.18em]">
+        <span className="mt-1 whitespace-nowrap text-[11px] text-muted-foreground">
           Consultancy Services
         </span>
       </span>

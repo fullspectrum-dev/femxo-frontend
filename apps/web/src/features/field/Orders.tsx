@@ -17,7 +17,7 @@ export function FieldOrdersScreen() {
   const list = usePaged((cursor) => fieldApi.orders(query, cursor), [query]);
   const [open, setOpen] = useState<Order | null>(null);
   return (
-    <div className="mx-auto flex w-full max-w-[640px] flex-col gap-4">
+    <div className="flex w-full max-w-[640px] flex-col gap-4">
       <PageHeader title="My orders" />
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); setQuery(/^ORD-\d{1,12}$/i.test(number.trim()) ? number.trim().toUpperCase() : undefined); }}>
         <TextInput aria-label="Order number" placeholder="ORD-…" value={number} onChange={(e) => setNumber(e.target.value)} className="flex-1" />

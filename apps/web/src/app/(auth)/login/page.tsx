@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function LoginPage() {
   return (
     <AuthShell
-      eyebrow="Welcome back"
+      eyebrow="Staff and partners"
       title="Sign in to Femxo"
       description="One sign-in for admins, dealers, field staff and partners."
     >

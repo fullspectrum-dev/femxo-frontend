@@ -5,6 +5,7 @@ import { Badge } from "@/components/admin-ui";
 import { api } from "@/features/auth/services/staff-api";
 import type { RecordRow } from "../../data/records";
 import { formatDateTime } from "@/lib/format";
+import { humanize } from "../../services/approvals.service";
 import { territoryNames } from "../../services/lookups";
 
 /* The full approval request (GET /approvals/:id): what the list row leaves out, read fresh when the drawer opens. */
@@ -47,8 +48,8 @@ export function ApprovalDetail({ row }: { row: RecordRow; onChanged: () => void 
   if (!detail) return <p className="text-[13px] fx-muted">Loading the full request…</p>;
   const { approval, place } = detail;
   const items: [string, string][] = [
-    ["Request type", approval.type],
-    ["Subject", `${approval.subject.type} ${approval.subject.id}`],
+    ["Request type", humanize(approval.type)],
+    ["Subject", `${humanize(approval.subject.type)} ${approval.subject.id}`],
     ["Territory", place],
     ["Raised", formatDateTime(approval.createdAt)],
     ["Decision due", formatDateTime(approval.slaDueAt)],

@@ -49,7 +49,7 @@ export function Topbar({ user, access, onMenu, menuLabel }: { user: AuthUser; ac
 
         {/* Phone: brand + role, as on the Mobile 390 canvas */}
         <div className="min-w-0 flex-1 md:hidden">
-          <p className="fx-display text-[19px] font-bold leading-tight">Femxo</p>
+          <p className="fx-display text-[19px] font-semibold leading-tight">Femxo</p>
           <p className="truncate text-[12px] fx-muted">{who.role}</p>
         </div>
 
@@ -187,11 +187,11 @@ export function Topbar({ user, access, onMenu, menuLabel }: { user: AuthUser; ac
         <div>
           <Popover
             label="Account menu"
-            triggerClassName="flex h-11 items-center gap-2 rounded-[14px] border border-[var(--fx-border)] bg-[var(--fx-surface)] px-1.5 shadow-[var(--fx-shelf-control)] md:pr-3"
+            triggerClassName="flex h-10 cursor-pointer items-center gap-2 rounded-[10px] px-1.5 hover:bg-[var(--fx-surface-2)] md:pr-2"
             panelClassName="md:w-[240px]"
             trigger={
               <>
-                <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-[var(--fx-primary)] text-[12px] font-bold text-white" aria-hidden="true">
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--fx-primary)] text-[12px] font-semibold text-white" aria-hidden="true">
                   {initials(user.name)}
                 </span>
                 <span className="hidden max-w-[120px] truncate text-[13px] font-semibold xl:inline">{user.name}</span>

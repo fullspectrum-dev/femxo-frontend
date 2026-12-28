@@ -20,7 +20,7 @@ export function CustomersScreen() {
   const searchPhone = cleanPhone(phone);
 
   return (
-    <div className="mx-auto flex w-full max-w-[640px] flex-col gap-4">
+    <div className="flex w-full max-w-[640px] flex-col gap-4">
       <PageHeader title="My customers" actions={can("customer.manage") ? <Button variant="primary" onClick={() => setEditing("new")}>Register</Button> : undefined} />
       <form
         className="flex gap-2"

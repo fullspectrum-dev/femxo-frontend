@@ -9,6 +9,7 @@ import type { DeliveryRoute, DeliveryStop, Earnings, FailReason } from "./delive
 import { useOfflineQueue } from "./offline-queue";
 import type { QueueEntry } from "./offline-queue";
 import s from "./delivery.module.css";
+import { words } from "@/features/panel/kit";
 
 /* The Delivery Partner panel: today's routes and stops, OTP delivery, cash at the door, and the day's earnings. */
 
@@ -19,8 +20,12 @@ export function DeliveryPanel({ screen }: { screen: DeliveryScreen }) {
 }
 
 export function Status({ value }: { value: string }) {
-  return isStatusKey(value) ? <StatusBadge status={value} /> : <Badge tone="neutral">{value}</Badge>;
+  return isStatusKey(value) ? <StatusBadge status={value} /> : <Badge tone="neutral">{words(value)}</Badge>;
 }
+
+/** Why a stop failed, in the words the rider picks from. */
+export const FAIL_REASON: Record<FailReason, string> = { not_home: "Customer not home", refused: "Customer refused", address_wrong: "Wrong address", other: "Other" };
+export const failReason = (reason: string) => FAIL_REASON[reason as FailReason] ?? words(reason);
 
 const rupeesToPaise = (value: string) => Math.round(Number(value) * 100);
 const validAmount = (value: string) => Number.isFinite(Number(value)) && Number(value) > 0;
@@ -265,7 +270,7 @@ function StopCard({ stop, routeOut, queued, queue, onChanged }: { stop: Delivery
         </span>
         {queued ? <Badge tone="warning">Waiting to send</Badge> : <Status value={stop.status} />}
       </div>
-      {stop.failedReason && <p className={s.muted}>Reason: {stop.failedReason}</p>}
+      {stop.failedReason && <p className={s.muted}>Reason: {failReason(stop.failedReason)}</p>}
       {stop.cashPaise > 0 && <p className={s.muted}>Cash taken: {formatINR(stop.cashPaise)}</p>}
 
       {pending && routeOut && panel === null && (
@@ -321,10 +326,11 @@ function StopCard({ stop, routeOut, queued, queue, onChanged }: { stop: Delivery
           }}
         >
           <select className={s.input} value={reason} onChange={(e) => setReason(e.target.value as FailReason)} aria-label="Reason">
-            <option value="not_home">Customer not home</option>
-            <option value="refused">Customer refused</option>
-            <option value="address_wrong">Wrong address</option>
-            <option value="other">Other</option>
+            {Object.entries(FAIL_REASON).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
           </select>
           <textarea className={s.input} required maxLength={300} placeholder="What happened?" value={note} onChange={(e) => setNote(e.target.value)} />
           <div className={s.actions}>

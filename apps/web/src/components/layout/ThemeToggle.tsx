@@ -6,6 +6,15 @@ import { useLayoutEffect, useSyncExternalStore } from "react";
 const THEME_STORAGE_KEY = "femxo-theme";
 const THEME_CHANGE_EVENT = "femxo-theme-change";
 
+/** The saved choice, or null when there is none or storage is blocked (then the OS setting decides). */
+function savedTheme() {
+  try {
+    return window.localStorage.getItem(THEME_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
 function applyTheme(isDark: boolean) {
   document.documentElement.classList.toggle("dark", isDark);
   document.documentElement.style.colorScheme = isDark ? "dark" : "light";
@@ -14,7 +23,7 @@ function applyTheme(isDark: boolean) {
 function subscribeToTheme(onStoreChange: () => void) {
   const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
   const handleSystemThemeChange = (event: MediaQueryListEvent) => {
-    if (window.localStorage.getItem(THEME_STORAGE_KEY) !== null) return;
+    if (savedTheme() !== null) return;
 
     applyTheme(event.matches);
     onStoreChange();
@@ -58,7 +67,11 @@ export function useIsDarkTheme() {
 export function toggleTheme() {
   const nextIsDark = !document.documentElement.classList.contains("dark");
   applyTheme(nextIsDark);
-  window.localStorage.setItem(THEME_STORAGE_KEY, nextIsDark ? "dark" : "light");
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, nextIsDark ? "dark" : "light");
+  } catch {
+    // Storage is blocked: the choice lasts for this visit.
+  }
   window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
 }
 
@@ -69,12 +82,7 @@ export function toggleTheme() {
  */
 export function ThemeScript({ nonce, script }: { nonce?: string; script: string }) {
   useLayoutEffect(() => {
-    let saved: string | null = null;
-    try {
-      saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    } catch {
-      // Storage is blocked: follow the OS setting.
-    }
+    const saved = savedTheme();
     applyTheme(saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
   }, []);
 
@@ -98,13 +106,11 @@ export function ThemeToggle() {
       aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
       aria-pressed={isDark}
       title={`Switch to ${isDark ? "light" : "dark"} mode`}
-      className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-current/15 bg-current/5 text-inherit transition-colors hover:bg-current/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="flex size-10 shrink-0 items-center justify-center cursor-pointer rounded-lg text-muted-foreground transition-colors hover:bg-secondary/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
-      {isDark ? (
-        <Sun aria-hidden="true" className="size-[18px]" />
-      ) : (
-        <Moon aria-hidden="true" className="size-[18px]" />
-      )}
+      {/* The theme class picks the icon, so it is right from the first paint, before React knows the theme. */}
+      <Sun aria-hidden="true" className="hidden size-[18px] dark:block" />
+      <Moon aria-hidden="true" className="size-[18px] dark:hidden" />
     </button>
   );
 }

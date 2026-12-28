@@ -35,12 +35,12 @@
     --highlight: 288 52% 40%;
     --gold-text: 32 85% 38%;
 
-    --radius: 1rem;
+    --radius: 0.5rem;
   }
 
   /*
-   * .ink gives any band the dark palette even in light mode, so the hero and
-   * the network map always read as deep-plum surfaces.
+   * Dark palette. .ink pins it on the few blocks that stay brand plum in both themes; every other
+   * section uses the tokens, so the theme toggle reaches the whole page.
    */
   .dark,
   .ink {
@@ -114,12 +114,7 @@
 
 @layer components {
   .section-padding {
-    @apply py-20 sm:py-24 lg:py-28;
-  }
-
-  .marquee-mask {
-    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    @apply py-16 sm:py-20 lg:py-24;
   }
 
   .text-highlight {
@@ -130,73 +125,56 @@
     color: hsl(var(--gold-text));
   }
 
+  /* The short line above a heading. */
   .eyebrow {
-    @apply text-[11px] font-semibold uppercase tracking-[0.2em];
+    @apply text-sm font-medium;
     color: hsl(var(--highlight));
   }
 
-  /* Deep plum band with a soft purple glow, used behind .ink sections. */
-  .band-ink {
-    background:
-      radial-gradient(60% 70% at 85% 10%, rgba(122, 42, 160, 0.35), transparent 70%),
-      radial-gradient(50% 60% at 0% 100%, rgba(80, 30, 140, 0.35), transparent 70%),
-      #120a1e;
+  /* Section titles, one size and weight across the site. */
+  .section-title {
+    @apply text-balance font-display text-3xl font-semibold leading-[1.12] tracking-tight text-foreground sm:text-4xl;
   }
 
+  /* Alternate band: the card surface between two hairlines, in either theme. */
+  .band {
+    border-block: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+  }
+
+  /* The one brand-coloured block. Use with .ink, which gives it light text. */
   .band-plum {
-    background: linear-gradient(120deg, #4a1677 0%, #6e2085 55%, #8f3592 100%);
+    background: #561f6b;
   }
 
-  /* Faint dot grid, the page's recurring "network" texture. */
-  .dot-grid {
-    background-image: radial-gradient(circle, hsl(var(--foreground) / 0.12) 1px, transparent 1.4px);
-    background-size: 22px 22px;
-  }
-
-  /* Raised card: soft surface plus a solid lip underneath. */
-  .card-raised {
+  /* Flat surface with a hairline. */
+  .panel {
+    @apply rounded-xl;
     border: 1px solid hsl(var(--border));
-    background: linear-gradient(180deg, hsl(var(--card)) 0%, hsl(var(--card) / 0.92) 100%);
-    box-shadow:
-      0 4px 0 0 hsl(var(--primary) / 0.16),
-      0 18px 40px -22px hsl(var(--primary) / 0.45);
+    background: hsl(var(--card));
   }
 
-  .card-glass {
-    border: 1px solid hsl(var(--foreground) / 0.1);
-    background: linear-gradient(160deg, hsl(var(--secondary) / 0.9) 0%, hsl(var(--card) / 0.85) 100%);
-    box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.6);
-  }
-
-  .icon-tile {
-    @apply inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-white;
-    background: linear-gradient(180deg, #b052c6 0%, #7d2794 100%);
-    box-shadow: 0 3px 0 0 #4b1460;
-  }
-
-  .icon-tile-gold {
-    @apply inline-flex size-10 shrink-0 items-center justify-center rounded-xl;
-    color: #3a1a05;
-    background: linear-gradient(180deg, #ffd98a 0%, #f5ae3d 100%);
-    box-shadow: 0 3px 0 0 #b57412;
+  .btn-gold,
+  .btn-outline {
+    @apply inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-5 text-sm font-semibold transition-colors duration-150;
   }
 
   .btn-gold {
-    @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-6 text-sm font-semibold transition-transform outline-none hover:-translate-y-0.5;
     color: #2a0f45;
-    background: linear-gradient(180deg, #ffd27a 0%, #f5ae3d 100%);
-    box-shadow: 0 4px 0 0 #c4801a, 0 14px 30px -10px rgba(255, 198, 92, 0.6);
+    background: #ffc65c;
+  }
+
+  .btn-gold:hover {
+    background: #f5ae3d;
   }
 
   .btn-outline {
-    @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-6 text-sm font-semibold transition-colors outline-none;
-    border-color: hsl(var(--highlight) / 0.45);
-    background: hsl(var(--secondary) / 0.6);
+    border: 1px solid hsl(var(--foreground) / 0.2);
     color: hsl(var(--foreground));
   }
 
   .btn-outline:hover {
-    background: hsl(var(--secondary));
+    background: hsl(var(--foreground) / 0.06);
   }
 
   /* Logo: the plum mark on light surfaces, the white mark on dark ones. */
@@ -214,343 +192,9 @@
     display: block;
   }
 
-  /*
-   * Dotted connectors. A line is a still track of dots; .is-live turns it gold
-   * and sends two glowing "packets" along it (down, or to the right), like
-   * data moving through the network. The track itself never moves, so the
-   * dots stay crisp.
-   */
-  .dots-y,
-  .dots-x {
-    --dot: hsl(var(--foreground) / 0.22);
-    background-repeat: repeat;
-  }
-
-  .dots-y {
-    background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.5px);
-    background-size: 2px 6px;
-    background-position: center 0;
-  }
-
-  .dots-x {
-    background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.5px);
-    background-size: 6px 2px;
-    background-position: 0 center;
-  }
-
-  .dots-y.is-live,
-  .dots-x.is-live {
-    --dot: rgba(255, 198, 92, 0.55);
-  }
-
-  .dots-y.is-live::before,
-  .dots-y.is-live::after,
-  .dots-x.is-live::before,
-  .dots-x.is-live::after {
-    content: "";
-    position: absolute;
-    width: 6px;
-    height: 6px;
-    border-radius: 9999px;
-    background: #ffd27a;
-    box-shadow: 0 0 6px 2px rgba(255, 198, 92, 0.65);
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .dots-y.is-live::before,
-  .dots-y.is-live::after {
-    left: 50%;
-    margin-left: -3px;
-    animation: packet-down 2.4s ease-in-out infinite;
-  }
-
-  .dots-x.is-live::before,
-  .dots-x.is-live::after {
-    top: 50%;
-    margin-top: -3px;
-    animation: packet-right 2.4s ease-in-out infinite;
-  }
-
-  /* The second packet runs half a cycle behind the first. */
-  .dots-y.is-live::after,
-  .dots-x.is-live::after {
-    animation-delay: -1.2s;
-  }
-
-  /* Static dashed rings. Spin an .orbit-carrier (no border) inside one to move
-     dots or icons around it; spinning the dashes themselves blurs them. */
-  .orbit {
-    border: 1.5px dashed hsl(var(--highlight) / 0.28);
-    border-radius: 9999px;
-  }
-
-  .orbit-carrier {
-    position: absolute;
-    border-radius: 9999px;
-    will-change: transform;
-  }
-
-  .animate-orbit {
-    animation: orbit-spin 38s linear infinite;
-  }
-
-  .animate-orbit-reverse {
-    animation: orbit-spin 52s linear infinite reverse;
-  }
-
-  .animate-ping-soft {
-    animation: ping-soft 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
-  }
-}
-
-@keyframes packet-down {
-  0% {
-    top: -3px;
-    opacity: 0;
-  }
-  15%,
-  85% {
-    opacity: 1;
-  }
-  100% {
-    top: calc(100% - 3px);
-    opacity: 0;
-  }
-}
-
-@keyframes packet-right {
-  0% {
-    left: -3px;
-    opacity: 0;
-  }
-  15%,
-  85% {
-    opacity: 1;
-  }
-  100% {
-    left: calc(100% - 3px);
-    opacity: 0;
-  }
-}
-
-@keyframes orbit-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes ping-soft {
-  0% {
-    transform: scale(1);
-    opacity: 0.7;
-  }
-  80%,
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-}
-
-/* Auth brand panel: roles fade in down the dotted line. */
-@keyframes auth-role-in {
-  from {
-    opacity: 0;
-    transform: translateX(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Coming-soon previews: a soft sheen sweeping across placeholder bars. */
-.skeleton-sheen {
-  background: linear-gradient(
-    90deg,
-    hsl(var(--muted)) 0%,
-    hsl(var(--secondary)) 45%,
-    hsl(var(--muted)) 90%
-  );
-  background-size: 200% 100%;
-  animation: skeleton-sheen 2.2s ease-in-out infinite;
-}
-
-@keyframes skeleton-sheen {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
-
-/* Keeps icons upright while their ring spins (same timing as .animate-orbit). */
-.animate-orbit-counter {
-  animation: orbit-spin 38s linear infinite reverse;
-}
-
-/*
- * Hero orbit: each piece moves on its own rhythm so the visual never syncs up.
- * The core breathes, the outer ring glows, service icons bob and every stat
- * card floats along a different path and timing.
- */
-.hero-core-pulse {
-  animation: hero-core-pulse 5s ease-in-out infinite;
-}
-
-.hero-ring-breathe {
-  animation: hero-ring-breathe 7s ease-in-out infinite;
-}
-
-.hero-icon-bob {
-  animation: hero-icon-bob 2.8s ease-in-out infinite;
-}
-
-.hero-float-a {
-  animation: hero-float-a 6s ease-in-out infinite;
-}
-
-.hero-float-b {
-  animation: hero-float-b 7.5s ease-in-out infinite 0.8s;
-}
-
-.hero-float-c {
-  animation: hero-float-c 8.5s ease-in-out infinite 1.6s;
-}
-
-.hero-float-d {
-  animation: hero-float-d 6.8s ease-in-out infinite 0.4s;
-}
-
-@keyframes hero-core-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    box-shadow: 0 0 60px 6px rgba(164, 83, 194, 0.3);
-  }
-  50% {
-    transform: scale(1.04);
-    box-shadow: 0 0 100px 18px rgba(164, 83, 194, 0.5);
-  }
-}
-
-@keyframes hero-ring-breathe {
-  0%,
-  100% {
-    opacity: 0.6;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes hero-icon-bob {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.18);
-  }
-}
-
-@keyframes hero-float-a {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-@keyframes hero-float-b {
-  0%,
-  100% {
-    transform: translate(0, 0);
-  }
-  50% {
-    transform: translate(8px, -6px);
-  }
-}
-
-@keyframes hero-float-c {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  33% {
-    transform: translateY(6px) rotate(-1.5deg);
-  }
-  66% {
-    transform: translateY(-6px) rotate(1deg);
-  }
-}
-
-@keyframes hero-float-d {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  50% {
-    transform: translateX(-8px) translateY(-4px);
-  }
-}
-
-/*
- * Entrepreneurs map: the board floats, gold dots twinkle, city rings ping and
- * routes flow. The SVG's own SMIL motion (sweep, ripples, packets) sits in
- * .map-motion and is hidden for reduced motion, since the global rule only
- * stops CSS animation.
- */
-.map-float {
-  animation: map-float 9s ease-in-out infinite;
-}
-
-.map-twinkle {
-  animation: map-twinkle 3s ease-in-out infinite;
-}
-
-.map-ping {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ping-soft 3s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-.map-route {
-  animation: map-route 1.6s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .map-motion {
-    display: none;
-  }
-}
-
-@keyframes map-float {
-  0%,
-  100% {
-    transform: rotate(-3deg) translateY(0);
-  }
-  50% {
-    transform: rotate(-2deg) translateY(-12px);
-  }
-}
-
-@keyframes map-twinkle {
-  0%,
-  100% {
-    opacity: 0.35;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes map-route {
-  to {
-    stroke-dashoffset: -14;
+  /* Placeholder while a heading loads. */
+  .skeleton {
+    background: hsl(var(--foreground) / 0.08);
   }
 }
 

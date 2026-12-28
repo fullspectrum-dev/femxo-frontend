@@ -31,8 +31,8 @@ export function EmptyState({
     <Frame
       className={className}
       icon={
-        <span aria-hidden="true" className="grid h-14 w-14 place-items-center rounded-full bg-primary-soft text-primary">
-          <PackageOpen size={26} />
+        <span aria-hidden="true" className="text-ink-muted">
+          <PackageOpen size={28} strokeWidth={1.6} />
         </span>
       }
     >
@@ -62,8 +62,8 @@ export function ErrorState({
       <Frame
         className={className}
         icon={
-          <span aria-hidden="true" className="grid h-14 w-14 place-items-center rounded-full bg-danger-soft text-danger">
-            <CircleAlert size={26} />
+          <span aria-hidden="true" className="text-danger">
+            <CircleAlert size={28} strokeWidth={1.6} />
           </span>
         }
       >

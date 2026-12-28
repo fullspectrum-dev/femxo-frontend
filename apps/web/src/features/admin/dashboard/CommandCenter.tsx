@@ -397,9 +397,7 @@ function Kpi({
     <>
       <span className="flex items-center justify-between gap-2">
         <span className="fx-label">{label}</span>
-        <span className={cn("fx-kpi-icon", tone && `fx-kpi-icon--${tone}`)} aria-hidden="true">
-          <Icon size={15} strokeWidth={2.2} />
-        </span>
+        <Icon size={16} strokeWidth={1.6} className="flex-none fx-muted" aria-hidden="true" />
       </span>
       <span className="fx-kpi-value fx-num">{value}</span>
       <span className={cn("fx-kpi-context", tone && `fx-kpi-context--${tone}`)}>{context}</span>
@@ -454,8 +452,8 @@ function Inbox({ tasks, counts, now }: { tasks: Task[] | null; counts: Snapshot[
             return (
               <li key={`${task.kind}-${task.id}`}>
                 <Link href={task.href} className="fx-inbox-row">
-                  <span className={cn("fx-inbox-icon", `fx-inbox-icon--${task.kind}`)} aria-hidden="true">
-                    <Icon size={16} strokeWidth={2.2} />
+                  <span className="fx-inbox-icon" aria-hidden="true">
+                    <Icon size={18} strokeWidth={1.6} />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
@@ -476,7 +474,7 @@ function Inbox({ tasks, counts, now }: { tasks: Task[] | null; counts: Snapshot[
         </ul>
       ) : (
         <div className="p-5">
-          <EmptyState title="Inbox zero" message="Nothing is waiting for a decision right now." />
+          <EmptyState title="Nothing waiting" message="No decisions are needed right now." />
         </div>
       )}
     </Card>

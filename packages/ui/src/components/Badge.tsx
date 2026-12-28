@@ -16,7 +16,7 @@ const TONES: Record<BadgeTone, string> = {
 /** A short label; always text, so colour is never the only signal. */
 export function Badge({ tone = "neutral", className, children }: { tone?: BadgeTone; className?: string; children: ReactNode }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold", TONES[tone], className)}>
+    <span className={cn("inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium", TONES[tone], className)}>
       {children}
     </span>
   );

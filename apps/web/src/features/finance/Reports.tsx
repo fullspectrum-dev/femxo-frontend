@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button, Card, CardHeader, ErrorState, FormField, PageHeader, StatCard, Tabs, TextInput } from "@/components/admin-ui";
 import { financeApi } from "./finance.api";
 import type { Pnl, SalesRegister, Statement } from "./finance.api";
-import { dateTime, errorText, money, monthStart, SimpleTable, today } from "@/features/panel/kit";
+import { dateTime, errorText, money, monthStart, SimpleTable, today, words } from "@/features/panel/kit";
 
 type Tab = "register" | "pnl" | "statement";
 
@@ -96,7 +96,7 @@ function RegisterView() {
             rowKey={(r) => `${r.kind}-${r.number}`}
             empty="No documents in this period."
             cols={[
-              { header: "Document", cell: (r) => <><div className="font-medium">{r.number}</div><div className="text-[12px] fx-muted">{r.section} · {r.date}</div></> },
+              { header: "Document", cell: (r) => <><div className="whitespace-nowrap font-medium">{r.number}</div><div className="text-[12px] fx-muted">{r.section} · {r.date}</div></> },
               { header: "Buyer", hideOnMobile: true, cell: (r) => <>{r.buyer}{r.buyerGstin ? <div className="text-[12px] fx-muted">{r.buyerGstin}</div> : null}</> },
               { header: "Order", hideOnMobile: true, cell: (r) => r.orderNumber },
               { header: "Taxable", align: "right", cell: (r) => money(r.taxablePaise) },
@@ -190,7 +190,7 @@ function StatementView() {
             empty="No movements this month."
             cols={[
               { header: "When", cell: (r) => <><div>{dateTime(r.at)}</div><div className="text-[12px] fx-muted">{r.reference ?? ""}</div></> },
-              { header: "Type", cell: (r) => `${r.type.replace(/_/g, " ")} · ${r.bucket}` },
+              { header: "Type", cell: (r) => `${words(r.type)} · ${r.bucket}` },
               { header: "Amount", align: "right", cell: (r) => money(r.amount) },
               { header: "Balance", align: "right", cell: (r) => money(r.balanceAfter) },
             ]}

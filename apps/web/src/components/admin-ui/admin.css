@@ -3,7 +3,7 @@
  *
  * Everything is scoped to .fx-admin so the marketing site's tokens
  * (globals.css, plum #84288C) and the admin tokens (purple #6C35A5) never
- * clash. Depth comes from solid "shelf" shadows, not blur. Dark mode
+ * clash. Surfaces are flat; only floating layers get a shadow. Dark mode
  * redefines the variables under `.dark` (the class the site's theme script
  * puts on <html>), so components only ever use the tokens.
  *
@@ -47,11 +47,11 @@
   --fx-neutral-bg: #eeeef3;
   --fx-neutral-text: #4f5166;
 
-  --fx-shelf-control: 0 3px 0 #e2deeb;
+  --fx-shelf-control: none;
   --fx-shelf-card: 0 1px 2px rgba(20, 14, 38, 0.04), 0 10px 28px -18px rgba(20, 14, 38, 0.14);
-  --fx-shelf-primary: 0 4px 0 var(--fx-primary-deep);
-  --fx-shelf-gold: 0 4px 0 var(--fx-gold-deep);
-  --fx-shelf-danger: 0 4px 0 #9e2c2c;
+  --fx-shelf-primary: none;
+  --fx-shelf-gold: none;
+  --fx-shelf-danger: none;
   --fx-focus-ring: 0 0 0 3px var(--fx-gold);
 
   --fx-radius-card: 16px;
@@ -70,8 +70,6 @@
   --fx-disabled-text: #a3a4b5;
   --fx-skeleton-a: #efedf5;
   --fx-skeleton-b: #f7f5fb;
-  --fx-shelf-overlay: #e3d6f3;
-  --fx-shelf-popover: #ece3f6;
   --fx-step-ring: #fff3db;
   /*
    * Data viz. `accent` is the series a chart is about, `muted` its context
@@ -127,7 +125,7 @@
   --fx-neutral-bg: #2a2638;
   --fx-neutral-text: #c6c3d6;
 
-  --fx-shelf-control: 0 3px 0 #08050f;
+  --fx-shelf-control: none;
   --fx-shelf-card: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 10px 28px -18px rgba(0, 0, 0, 0.7);
 
   --fx-primary-text: #c9a2ef;
@@ -139,8 +137,6 @@
   --fx-disabled-text: #6f6b85;
   --fx-skeleton-a: #241c35;
   --fx-skeleton-b: #2e2543;
-  --fx-shelf-overlay: #08050f;
-  --fx-shelf-popover: #08050f;
   --fx-step-ring: #3a2a0c;
   --fx-viz-accent: #a77be0;
   --fx-viz-muted: #5a4f74;
@@ -173,24 +169,27 @@
   font-family: var(--fx-font-display);
   letter-spacing: -0.01em;
 }
-/* Headings are Inter, tightly tracked; the display face is kept for the wordmark. */
+/* Headings are Inter; the display face is kept for the wordmark. */
+.fx-h1,
+.fx-card-title,
+.fx-panel-title {
+  font-family: var(--fx-font-ui);
+}
 .fx-h1 {
-  font-weight: 650;
+  font-weight: 600;
   font-size: clamp(26px, 2.4vw, 32px);
   line-height: 1.15;
   letter-spacing: -0.025em;
 }
 .fx-card-title {
-  font-weight: 650;
+  font-weight: 600;
   font-size: 17px;
   line-height: 1.3;
   letter-spacing: -0.015em;
 }
 .fx-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--fx-text-2);
 }
 .fx-helper {
@@ -275,16 +274,16 @@
 
 .fx-btn--primary {
   --fx-btn-shadow: var(--fx-shelf-primary);
-  background: linear-gradient(180deg, #7d43bd 0%, var(--fx-primary) 100%);
+  background: var(--fx-primary);
   color: #fff;
   border-color: var(--fx-primary-deep);
 }
 .fx-btn--primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #8a4fca 0%, var(--fx-primary-hover) 100%);
+  background: var(--fx-primary-hover);
 }
 .fx-btn--gold {
   --fx-btn-shadow: var(--fx-shelf-gold);
-  background: linear-gradient(180deg, #ffd27f 0%, var(--fx-gold) 100%);
+  background: var(--fx-gold);
   color: var(--fx-gold-text);
   border-color: #e0a640;
 }
@@ -298,7 +297,7 @@
 }
 .fx-btn--danger {
   --fx-btn-shadow: var(--fx-shelf-danger);
-  background: linear-gradient(180deg, #e05656 0%, var(--fx-error) 100%);
+  background: var(--fx-error);
   color: #fff;
   border-color: #b23636;
 }
@@ -376,7 +375,6 @@
 .fx-badge--gold {
   background: var(--fx-gold);
   color: var(--fx-gold-text);
-  box-shadow: 0 2px 0 var(--fx-gold-deep);
 }
 .fx-badge--purple {
   background: var(--fx-lavender-surface);
@@ -391,7 +389,7 @@
   padding: 0 6px;
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   background: var(--fx-gold);
   color: var(--fx-gold-text);
 }
@@ -410,7 +408,7 @@
   color: var(--fx-text);
 }
 .fx-field-label .fx-req {
-  color: var(--fx-error);
+  color: var(--fx-error-text);
   margin-left: 2px;
 }
 .fx-input {
@@ -553,7 +551,6 @@ textarea.fx-input {
 .fx-tabs button[aria-selected="true"] {
   background: var(--fx-primary);
   color: #fff;
-  box-shadow: 0 3px 0 var(--fx-primary-deep);
 }
 
 /* ---------- Data table ---------- */
@@ -572,10 +569,8 @@ textarea.fx-input {
   top: 0;
   background: var(--fx-lavender-surface);
   text-align: left;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--fx-text-2);
   padding: 12px 16px;
   border-bottom: 1px solid var(--fx-border);
@@ -585,8 +580,6 @@ textarea.fx-input {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  text-transform: inherit;
-  letter-spacing: inherit;
   font: inherit;
   color: inherit;
   cursor: pointer;
@@ -648,9 +641,9 @@ textarea.fx-input {
   width: min(520px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
   margin: auto;
-  border-radius: 22px;
+  border-radius: 14px;
   border: 1px solid var(--fx-border);
-  box-shadow: 0 6px 0 var(--fx-shelf-overlay), 0 30px 60px -20px rgba(18, 7, 31, 0.45);
+  box-shadow: var(--fx-elevate);
 }
 .fx-drawer {
   position: fixed;
@@ -705,7 +698,7 @@ textarea.fx-input {
   height: 28px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   background: var(--fx-neutral-bg);
   color: var(--fx-neutral-text);
 }
@@ -750,7 +743,7 @@ textarea.fx-input {
   color: #fff;
   font-size: 13px;
   font-weight: 500;
-  box-shadow: 0 4px 0 #0b0614, 0 16px 30px -12px rgba(18, 7, 31, 0.5);
+  box-shadow: 0 16px 30px -12px rgba(18, 7, 31, 0.5);
   animation: fx-toast-in 0.18s ease-out;
 }
 @keyframes fx-toast-in {
@@ -784,32 +777,23 @@ textarea.fx-input {
 .fx-state-icon {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  color: #fff;
 }
 .fx-state-icon--primary {
-  background: var(--fx-primary);
-  box-shadow: var(--fx-shelf-primary);
+  color: var(--fx-text-2);
 }
 .fx-state-icon--error {
-  background: var(--fx-error);
-  box-shadow: var(--fx-shelf-danger);
+  color: var(--fx-error-text);
 }
 .fx-state-icon--gold {
-  background: var(--fx-gold);
-  color: var(--fx-gold-text);
-  box-shadow: var(--fx-shelf-gold);
+  color: var(--fx-warning-text);
 }
 
 /* ---------- Shell ---------- */
 
 .fx-sidebar {
-  background:
-    radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1.2px) 0 0 / 22px 22px,
-    linear-gradient(180deg, #24103c 0%, #1a0b2c 40%, var(--fx-ink) 100%);
-  color: rgba(255, 255, 255, 0.86);
+  background: var(--fx-side-bg);
+  border-right: 1px solid var(--fx-side-line);
+  color: var(--fx-side-text);
   width: 100%;
 }
 
@@ -826,7 +810,7 @@ textarea.fx-input {
 }
 .fx-scroll:hover,
 .fx-scroll:focus-within {
-  scrollbar-color: rgba(255, 255, 255, 0.24) transparent;
+  scrollbar-color: var(--fx-side-line) transparent;
 }
 .fx-scroll::-webkit-scrollbar {
   width: 8px;
@@ -836,10 +820,10 @@ textarea.fx-input {
   background: transparent;
 }
 .fx-scroll:hover::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.24);
+  background: var(--fx-side-line);
 }
 .fx-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.4);
+  background: var(--fx-side-muted);
 }
 
 /* Collapsed "rail": icons only, the label stays for screen readers. */
@@ -849,7 +833,7 @@ textarea.fx-input {
   padding: 0;
   overflow: hidden;
   font-size: 0;
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--fx-side-line);
 }
 .fx-sidebar[data-rail="true"] .fx-nav-link {
   position: relative;
@@ -875,7 +859,7 @@ textarea.fx-input {
   height: 17px;
   padding: 0 4px;
   font-size: 9.5px;
-  box-shadow: 0 0 0 2px var(--fx-ink);
+  box-shadow: 0 0 0 2px var(--fx-side-bg);
 }
 .fx-nav-label {
   min-width: 0;
@@ -895,12 +879,12 @@ textarea.fx-input {
   border-radius: 12px;
   font-size: 13px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--fx-side-muted);
   cursor: pointer;
 }
 .fx-sidebar-toggle:hover {
-  background: rgba(255, 255, 255, 0.07);
-  color: #fff;
+  background: var(--fx-side-hover);
+  color: var(--fx-side-text);
 }
 .fx-sidebar[data-rail="true"] .fx-sidebar-toggle {
   justify-content: center;
@@ -968,9 +952,9 @@ textarea.fx-input {
   width: 12px;
   height: 30px;
   border-radius: 6px;
-  background: #2a1545;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: rgba(255, 255, 255, 0.65);
+  background: var(--fx-side-bg);
+  border: 1px solid var(--fx-side-line);
+  color: var(--fx-side-muted);
   transform: translate(-50%, -50%);
   transition:
     background-color 0.15s ease,
@@ -999,34 +983,31 @@ textarea.fx-input {
   color: var(--fx-ink);
 }
 .fx-nav-group {
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fx-side-muted);
   padding: 0 12px;
-  margin: 18px 0 6px;
+  margin: 20px 0 6px;
 }
 .fx-nav-link {
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 38px;
+  gap: 10px;
+  height: 34px;
   padding: 0 12px;
-  border-radius: 12px;
+  border-radius: 8px;
   font-size: 13.5px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.88);
+  color: var(--fx-side-text);
   transition: background-color 0.12s ease;
 }
 .fx-nav-link:hover {
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--fx-side-hover);
 }
 .fx-nav-link[aria-current="page"] {
-  background: linear-gradient(180deg, #8448c6 0%, var(--fx-primary) 100%);
-  color: #fff;
+  background: var(--fx-side-active);
+  color: var(--fx-side-active-text);
   font-weight: 600;
-  box-shadow: 0 3px 0 #2c1148;
 }
 .fx-nav-link svg {
   flex: none;
@@ -1036,10 +1017,8 @@ textarea.fx-input {
 }
 
 .fx-sidebar-card {
-  border-radius: 16px;
-  padding: 12px 14px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 0 12px 16px;
+  border-bottom: 1px solid var(--fx-side-line);
 }
 
 .fx-topbar {
@@ -1094,7 +1073,6 @@ textarea.fx-input {
   border-radius: 16px;
   background: var(--fx-surface);
   border: 1px solid var(--fx-border);
-  box-shadow: 0 4px 0 var(--fx-shelf-popover), 0 20px 40px -18px rgba(18, 7, 31, 0.35);
 }
 /* Top bar menus: on phones, span the screen under the bar so none runs off an edge. */
 @media (max-width: 767px) {
@@ -1142,9 +1120,8 @@ textarea.fx-input {
   cursor: pointer;
 }
 .fx-bottom-nav [aria-current="page"] {
-  background: linear-gradient(180deg, #8448c6 0%, var(--fx-primary) 100%);
+  background: var(--fx-primary);
   color: #fff;
-  box-shadow: 0 3px 0 var(--fx-primary-deep);
 }
 
 /* ---------- Dashboard ---------- */
@@ -1165,7 +1142,7 @@ textarea.fx-input {
 }
 .fx-panel-title {
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.3;
 }
@@ -1190,7 +1167,7 @@ textarea.fx-input {
 }
 .fx-stat-value {
   font-size: 28px;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
@@ -1213,7 +1190,7 @@ textarea.fx-input {
   padding: 0 7px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -1314,7 +1291,7 @@ textarea.fx-input {
 }
 .fx-viz-tooltip-value {
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .fx-viz-tooltip-label {

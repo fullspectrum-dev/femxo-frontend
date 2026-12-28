@@ -448,7 +448,7 @@ function CheckoutSkeleton() {
 export function CheckoutPage({ ordersApi, addressApi }: { ordersApi?: OrdersApi; addressApi?: AddressApi }) {
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-6">
-      <h1 className="mb-4 font-display text-2xl font-bold md:text-3xl">Checkout</h1>
+      <h1 className="mb-4 font-display text-2xl font-semibold md:text-3xl">Checkout</h1>
       <RequireCustomer>
         <Checkout ordersApi={ordersApi} addressApi={addressApi} />
       </RequireCustomer>

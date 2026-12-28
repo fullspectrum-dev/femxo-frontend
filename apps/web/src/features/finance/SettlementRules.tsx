@@ -5,7 +5,7 @@ import { Badge, Button, Card, CardHeader, ErrorState, FormField, PageHeader, Sel
 import { usePanel } from "@/features/panel/PanelContext";
 import { financeApi } from "./finance.api";
 import type { Cadence, RecoveryConfig } from "./finance.api";
-import { dateTime, errorText, statusOf, SimpleTable, useAsync, useCan } from "@/features/panel/kit";
+import { dateTime, errorText, statusOf, SimpleTable, useAsync, useCan, words } from "@/features/panel/kit";
 
 const WEEKDAYS = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const ruleText = (c: Cadence) =>
@@ -141,7 +141,7 @@ function RecoveryCard({ editable }: { editable: boolean }) {
           rowKey={(c) => c.id}
           empty="No versions yet."
           cols={[
-            { header: "Scope", cell: (c) => `${c.scope}${c.target ? ` · ${c.target}` : ""}` },
+            { header: "Scope", cell: (c) => `${words(c.scope)}${c.target && c.scope !== "global" ? ` · ${c.target}` : ""}` },
             { header: "Percent", align: "right", cell: (c) => `${c.percentBp / 100}%` },
             { header: "From", cell: (c) => dateTime(c.effectiveFrom) },
           ]}

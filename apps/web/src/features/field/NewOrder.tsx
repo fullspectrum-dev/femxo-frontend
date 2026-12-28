@@ -104,7 +104,7 @@ export function NewOrderScreen() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[640px] flex-col gap-4 pb-24">
+    <div className="flex w-full max-w-[640px] flex-col gap-4 pb-24">
       <PageHeader title="New order" description={queue.online ? undefined : "You are offline. Orders are saved and sent later."} />
       {queue.entries.length > 0 ? (
         <Card>

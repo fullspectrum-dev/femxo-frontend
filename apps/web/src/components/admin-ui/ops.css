@@ -41,6 +41,22 @@
   --fx-radius-control: 10px;
   --fx-live: #138a4b;
 
+  /* The sidebar follows the theme like every other surface. */
+  --fx-side-bg: #ffffff;
+  --fx-side-line: #e8e6ee;
+  --fx-side-text: #35324a;
+  --fx-side-muted: #6a677e;
+  --fx-side-hover: #f3f2f7;
+  --fx-side-active: #efe7fa;
+  --fx-side-active-text: #45216f;
+
+  /* Names used by the field, dispatch and delivery screens. */
+  --fx-danger: var(--fx-error-text);
+  --fx-hover: var(--fx-surface-hover);
+  --fx-purple: var(--fx-primary-text);
+  --fx-surface-muted: var(--fx-surface-2);
+  --fx-text-muted: var(--fx-text-2);
+
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
 }
@@ -61,23 +77,27 @@
   --fx-elevate: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 18px 40px -12px rgba(0, 0, 0, 0.7);
   --fx-focus-ring: 0 0 0 2px var(--fx-surface), 0 0 0 4px #c9a2ef;
   --fx-live: #5fd49a;
+
+  --fx-side-bg: #110d1a;
+  --fx-side-line: #262035;
+  --fx-side-text: #d6d1e4;
+  --fx-side-muted: #9691ab;
+  --fx-side-hover: #1c1729;
+  --fx-side-active: #2a2040;
+  --fx-side-active-text: #ffffff;
 }
 
 /* ---------- Type ---------- */
 
 .fx-h1 {
-  font-weight: 700;
-  font-size: clamp(22px, 2vw, 28px);
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  font-size: clamp(22px, 2vw, 26px);
+  letter-spacing: -0.02em;
 }
 .fx-card-title {
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.012em;
-}
-.fx-label {
-  font-size: 10.5px;
-  letter-spacing: 0.09em;
 }
 .fx-num {
   font-variant-numeric: tabular-nums;
@@ -175,7 +195,7 @@
   padding: 0 4px;
   border-radius: 999px;
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   background: var(--fx-gold);
   color: var(--fx-gold-text);
@@ -278,7 +298,6 @@ textarea.fx-input {
 .fx-table thead th {
   background: var(--fx-surface-2);
   padding: 9px 14px;
-  font-size: 10.5px;
 }
 .fx-table tbody td {
   padding: 10px 14px;
@@ -315,48 +334,6 @@ textarea.fx-input {
   border-radius: 10px;
 }
 
-.fx-sidebar {
-  background: linear-gradient(180deg, #170d26 0%, #100a1b 55%, #0b0713 100%);
-}
-.fx-nav-group {
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  color: rgba(255, 255, 255, 0.5);
-  margin: 16px 0 4px;
-}
-.fx-nav-link {
-  position: relative;
-  height: 36px;
-  gap: 10px;
-  border-radius: 8px;
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.78);
-  transition: background-color 0.15s ease-out, color 0.15s ease-out;
-}
-.fx-nav-link:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: #fff;
-}
-.fx-nav-link[aria-current="page"] {
-  background: rgba(167, 123, 224, 0.18);
-  color: #fff;
-  box-shadow: none;
-}
-/* The active page carries a gold rail, so it never depends on colour alone. */
-.fx-nav-link[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  left: -6px;
-  top: 8px;
-  bottom: 8px;
-  width: 3px;
-  border-radius: 999px;
-  background: var(--fx-gold);
-}
-.fx-sidebar-card {
-  border-radius: 12px;
-}
-
 .fx-bottom-nav [aria-current="page"] {
   background: var(--fx-primary-soft);
   color: var(--fx-primary-text);
@@ -365,10 +342,15 @@ textarea.fx-input {
 
 /* ---------- Command center ---------- */
 
+/* One strip of figures split by hairlines, not a row of separate cards. */
 .fx-kpi-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--fx-border);
+  border-radius: var(--fx-radius-card);
+  background: var(--fx-border);
 }
 @media (min-width: 768px) {
   .fx-kpi-grid {
@@ -379,6 +361,11 @@ textarea.fx-input {
   .fx-kpi-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
+}
+.fx-kpi-grid > .fx-kpi {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 .fx-kpi {
   display: flex;
@@ -394,25 +381,21 @@ textarea.fx-input {
   transition: border-color 0.15s ease-out, background-color 0.15s ease-out;
 }
 .fx-kpi--link:hover {
-  border-color: var(--fx-border-strong);
   background: var(--fx-surface-hover);
 }
-.fx-kpi--link:focus-visible {
-  box-shadow: var(--fx-focus-ring);
+.fx-kpi-grid > .fx-kpi--link:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--fx-primary-text);
 }
 .fx-kpi-value {
-  font-family: var(--fx-font-display);
-  font-size: clamp(20px, 1.9vw, 26px);
-  font-weight: 700;
-  line-height: 1.1;
+  font-size: clamp(20px, 1.8vw, 24px);
+  font-weight: 600;
+  line-height: 1.2;
   letter-spacing: -0.02em;
 }
 .fx-kpi-context {
   font-size: 12px;
+  line-height: 1.4;
   color: var(--fx-text-2);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .fx-kpi-context--warning {
   color: var(--fx-warning-text);
@@ -421,69 +404,24 @@ textarea.fx-input {
   color: var(--fx-error-text);
   font-weight: 600;
 }
-.fx-kpi-icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  background: var(--fx-primary-soft);
-  color: var(--fx-primary-text);
-}
-.fx-kpi-icon--warning {
-  background: var(--fx-warning-bg);
-  color: var(--fx-warning-text);
-}
-.fx-kpi-icon--error {
-  background: var(--fx-error-bg);
-  color: var(--fx-error-text);
-}
-
-/* "Live" pill: a pulsing dot only while the summaries are fresh. */
+/* Freshness: green while the summaries are current, amber once they lag. */
 .fx-live {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 30px;
-  padding: 0 10px;
-  border-radius: 999px;
-  border: 1px solid var(--fx-border);
-  background: var(--fx-surface);
-  font-size: 12px;
-  font-weight: 600;
+  padding-right: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
   white-space: nowrap;
 }
 .fx-live-dot {
-  position: relative;
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 999px;
   background: var(--fx-live);
 }
-.fx-live-dot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: inherit;
-  animation: fx-pulse 2s ease-out infinite;
-}
 .fx-live--stale .fx-live-dot {
   background: var(--fx-warning);
-}
-.fx-live--stale .fx-live-dot::after {
-  animation: none;
-}
-@keyframes fx-pulse {
-  0% {
-    transform: scale(1);
-    opacity: 0.6;
-  }
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
 }
 .fx-spin {
   animation: fx-spin 0.8s linear infinite;
@@ -525,25 +463,9 @@ textarea.fx-input {
   display: grid;
   place-items: center;
   flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-}
-.fx-inbox-icon--approval {
-  background: var(--fx-primary-soft);
-  color: var(--fx-primary-text);
-}
-.fx-inbox-icon--return {
-  background: var(--fx-info-bg);
-  color: var(--fx-info-text);
-}
-.fx-inbox-icon--cod {
-  background: var(--fx-warning-bg);
-  color: var(--fx-warning-text);
-}
-.fx-inbox-icon--transfer {
-  background: var(--fx-neutral-bg);
-  color: var(--fx-neutral-text);
+  width: 20px;
+  height: 20px;
+  color: var(--fx-text-2);
 }
 
 /* Order aging: one stacked bar, ordered good → critical. */
@@ -611,7 +533,6 @@ textarea.fx-input {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fx-live-dot::after,
   .fx-spin {
     animation: none;
   }

@@ -77,31 +77,6 @@ const config: Config = {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
-      backgroundImage: {
-        "gradient-hero": "radial-gradient(120% 90% at 15% 0%, #3A1660 0%, #1A0D2B 55%, #120A1E 100%)",
-        "gradient-cta": "linear-gradient(180deg, #FFD27A 0%, #F5AE3D 100%)",
-        "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
-        "gradient-mesh": "radial-gradient(at 40% 20%, hsla(272,51%,43%,0.2) 0px, transparent 50%), radial-gradient(at 80% 0%, hsla(39,100%,68%,0.12) 0px, transparent 50%), radial-gradient(at 0% 50%, hsla(272,51%,43%,0.14) 0px, transparent 50%)",
-      },
-      keyframes: {
-        "float": {
-          "0%, 100%": { transform: "translateY(0px)" },
-          "50%": { transform: "translateY(-20px)" },
-        },
-        "shimmer": {
-          "0%": { backgroundPosition: "-1000px 0" },
-          "100%": { backgroundPosition: "1000px 0" },
-        },
-        "marquee": {
-          "0%": { transform: "translateX(0%)" },
-          "100%": { transform: "translateX(-50%)" },
-        },
-      },
-      animation: {
-        "float": "float 6s ease-in-out infinite",
-        "shimmer": "shimmer 2s linear infinite",
-        "marquee": "marquee 30s linear infinite",
-      },
     },
   },
 };

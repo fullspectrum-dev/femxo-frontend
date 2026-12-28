@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { ArrowLeft, Plus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -256,13 +256,14 @@ function Tickets({ support, orders }: { support?: SupportApi; orders?: OrdersApi
 /** Help and support: the customer's requests, and a form to raise a new one. */
 export function SupportPage({ support, orders }: { support?: SupportApi; orders?: OrdersApi }) {
   return (
-    <section className="mx-auto w-full max-w-2xl px-4 py-6">
+    <section className="mx-auto w-full max-w-7xl px-4 py-6 [&>*]:max-w-2xl">
       <p className="mb-2 text-sm">
-        <Link href="/account" className="font-semibold text-primary hover:underline">
-          ← Account
+        <Link href="/account" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+          <ArrowLeft size={16} aria-hidden="true" />
+          Account
         </Link>
       </p>
-      <h1 className="mb-4 font-display text-2xl font-bold">Help &amp; support</h1>
+      <h1 className="mb-4 font-display text-2xl font-semibold">Help &amp; support</h1>
       <RequireCustomer>
         <Tickets support={support} orders={orders} />
       </RequireCustomer>

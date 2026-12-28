@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Badge, Button, Card, CardHeader, Drawer, ErrorState, PageHeader, StatCard, useToast } from "@/components/admin-ui";
 import { financeApi } from "./finance.api";
 import type { ReconciliationRun } from "./finance.api";
-import { dateTime, errorText, money, SimpleTable, useAsync, useCan } from "@/features/panel/kit";
+import { dateTime, errorText, money, SimpleTable, useAsync, useCan, words } from "@/features/panel/kit";
 
 /** Settlement-to-ledger reconciliation: every settled commission record against the wallet credits it should have made. Report only. */
 export function ReconciliationScreen() {
@@ -83,7 +83,7 @@ function RunDetail({ id }: { id: string }) {
         rowKey={(f) => `${f.recordId}-${f.beneficiary}-${f.kind}`}
         empty="No findings."
         cols={[
-          { header: "Finding", cell: (f) => <><div>{f.kind.replace(/_/g, " ")}</div><div className="text-[12px] fx-muted">{f.recordId} · {f.beneficiary === "dealer" ? "Dealer" : "Sub-Dealer"}</div></> },
+          { header: "Finding", cell: (f) => <><div>{words(f.kind)}</div><div className="text-[12px] fx-muted">{f.recordId} · {f.beneficiary === "dealer" ? "Dealer" : "Sub-Dealer"}</div></> },
           { header: "Expected", align: "right", cell: (f) => money(f.expectedPaise) },
           { header: "Actual", align: "right", cell: (f) => money(f.actualPaise) },
         ]}

@@ -11,7 +11,7 @@ import { useNavBadges } from "./useNavBadges";
 import { describeAccess } from "./useAccessSummary";
 
 /**
- * The dark sidebar: brand, who you're signed in as, the module groups. As a
+ * The sidebar: brand, who you're signed in as, the module groups. As a
  * `rail` it shows only icons (labels stay for screen readers and tooltips).
  * The brand stays at the top and the toggle at the foot; the middle scrolls.
  */
@@ -38,35 +38,38 @@ export function Sidebar({
     <div className="fx-sidebar flex h-full flex-col" data-rail={rail}>
       <Link
         href={to("/admin/dashboard")}
-        className={cn("flex flex-none items-center gap-3 pb-2 pt-6", rail ? "justify-center px-2" : "px-6")}
+        className={cn("flex flex-none items-center gap-2.5 pb-2 pt-5", rail ? "justify-center px-2" : "px-6")}
         title={rail ? "Femxo · Dashboard" : undefined}
         onClick={onNavigate}
       >
-        <Image src="/images/femxo-mark-white.png" alt="" width={390} height={570} className="h-9 w-auto" priority />
+        <span className="flex-none">
+          <Image src="/images/femxo-mark.png" alt="" width={390} height={570} className="logo-mark-light h-8 w-auto" priority />
+          <Image src="/images/femxo-mark-white.png" alt="" width={390} height={570} className="logo-mark-dark h-8 w-auto" priority />
+        </span>
         {rail ? (
           <span className="sr-only">Femxo {who.role}</span>
         ) : (
           <span className="leading-none">
-            <span className="fx-display block text-[22px] font-bold text-white">Femxo</span>
-            <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.2em] text-white/70">{panel.name} panel</span>
+            <span className="fx-display block text-[19px] font-semibold">Femxo</span>
+            <span className="mt-1 block text-[12px] text-[var(--fx-side-muted)]">{panel.name} panel</span>
           </span>
         )}
       </Link>
 
       <div className={cn("fx-scroll min-h-0 flex-1 pb-4", rail ? "px-2" : "pl-4 pr-2")}>
         {rail ? (
-          <p className="mx-auto mt-4 grid h-9 w-9 place-items-center rounded-[10px] bg-white/5 text-white/80" title={`Viewing as ${who.role} · ${who.scope}`}>
+          <p className="mx-auto mt-4 grid h-9 w-9 place-items-center rounded-[10px] text-[var(--fx-side-muted)]" title={`Viewing as ${who.role} · ${who.scope}`}>
             <Shield size={16} aria-hidden="true" />
             <span className="sr-only">Viewing as {who.role}, {who.scope}</span>
           </p>
         ) : (
           <div className="fx-sidebar-card mt-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60">Viewing as</p>
-            <p className="mt-1.5 flex items-center gap-2 text-[13px] font-semibold text-white">
+            <p className="text-[12px] text-[var(--fx-side-muted)]">Viewing as</p>
+            <p className="mt-1 flex items-center gap-2 text-[13.5px] font-semibold">
               <Shield size={14} aria-hidden="true" />
               {who.role}
             </p>
-            <p className="mt-1 text-[12px] text-white/70">{who.scope}</p>
+            <p className="mt-0.5 text-[12px] text-[var(--fx-side-muted)]">{who.scope}</p>
           </div>
         )}
 
@@ -89,7 +92,7 @@ export function Sidebar({
                         title={rail ? (badge ? `${item.label} · ${badge} waiting` : item.label) : undefined}
                         onClick={onNavigate}
                       >
-                        <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+                        <Icon size={18} strokeWidth={1.6} aria-hidden="true" />
                         <span className="fx-nav-label">{item.label}</span>
                         {badge ? (
                           <span className="fx-count">
@@ -109,7 +112,7 @@ export function Sidebar({
       </div>
 
       {toggle ? (
-        <div className={cn("flex-none border-t border-white/10 py-3", rail ? "px-2" : "px-4")}>
+        <div className={cn("flex-none border-t border-[var(--fx-side-line)] py-3", rail ? "px-2" : "px-4")}>
           <button
             type="button"
             className="fx-sidebar-toggle"
@@ -121,7 +124,7 @@ export function Sidebar({
             {rail ? null : (
               <>
                 <span>{toggle.label}</span>
-                <kbd className="ml-auto text-[11px] text-white/45">Ctrl B</kbd>
+                <kbd className="ml-auto font-[inherit] text-[11px] text-[var(--fx-side-muted)]">Ctrl B</kbd>
               </>
             )}
           </button>

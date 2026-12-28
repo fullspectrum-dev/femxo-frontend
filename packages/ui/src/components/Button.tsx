@@ -12,7 +12,7 @@ const BASE =
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: "bg-primary text-on-primary hover:bg-primary-hover",
   gold: "bg-gold text-on-gold hover:brightness-95",
-  secondary: "border-2 border-line bg-surface text-ink hover:border-primary hover:text-primary",
+  secondary: "border border-line-input bg-surface text-ink hover:border-primary hover:text-primary",
   ghost: "text-ink hover:bg-surface-sunken active:scale-100",
   danger: "bg-danger text-white hover:brightness-95",
 };

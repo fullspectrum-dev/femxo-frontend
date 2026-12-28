@@ -253,7 +253,7 @@ export function LoginFlow({ auth, mode = "login" }: { auth?: AuthApi; mode?: "lo
   return (
     <div className="grid gap-6">
       <header>
-        <h1 className="font-display text-2xl font-bold">{mode === "signup" ? "Create your Femxo account" : "Sign in to Femxo"}</h1>
+        <h1 className="font-display text-2xl font-semibold">{mode === "signup" ? "Create your Femxo account" : "Sign in to Femxo"}</h1>
         <p className="mt-1 text-sm text-ink-muted">{mode === "signup" ? "Shop staples and daily needs across Bihar." : "Welcome back. Pick up where you left off."}</p>
       </header>
       {panel}

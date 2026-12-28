@@ -32,17 +32,16 @@ export default function ForgotPasswordPage() {
     <AuthShell
       eyebrow="Account help"
       title="Forgot your password?"
-      description="For your security, passwords are reset by your admin - not by email or SMS."
+      description="For your security, passwords are reset by your admin, not by email or SMS."
     >
-      <ol className="relative space-y-3 pl-10">
-        <span aria-hidden="true" className="dots-y is-live absolute bottom-8 left-[15px] top-8 w-0.5" />
+      <ol className="divide-y divide-border border-y border-border">
         {STEPS.map((step, i) => (
-          <li key={step.title} className="card-raised relative rounded-2xl p-4">
-            <span className="absolute -left-10 top-4 flex size-8 items-center justify-center rounded-full bg-gold-400 font-display text-sm font-bold text-ink">
-              {i + 1}
-            </span>
-            <p className="font-display text-base font-bold text-foreground">{step.title}</p>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.description}</p>
+          <li key={step.title} className="flex gap-4 py-4">
+            <span className="w-4 shrink-0 font-display text-base font-semibold tabular-nums text-highlight">{i + 1}</span>
+            <div>
+              <p className="font-display text-base font-semibold text-foreground">{step.title}</p>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.description}</p>
+            </div>
           </li>
         ))}
       </ol>

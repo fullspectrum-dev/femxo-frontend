@@ -2,6 +2,8 @@
 @import "@femxo/ui/tokens.css";
 /* Components from @femxo/ui use Tailwind classes too. */
 @source "../../../../packages/ui/src";
+/* `dark:` follows the theme toggle (the class on <html>), not only the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* Storefront-wide interaction polish. */
 html {

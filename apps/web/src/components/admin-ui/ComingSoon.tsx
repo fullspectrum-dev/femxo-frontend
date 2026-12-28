@@ -1,4 +1,4 @@
-import { Hexagon } from "lucide-react";
+import { Clock } from "lucide-react";
 import { Card } from "./Card";
 import { PageHeader } from "./PageHeader";
 
@@ -7,8 +7,8 @@ export function ComingSoon({ module, message, bare }: { module: string; message?
   const card = (
     <Card>
       <div role="status" className="grid justify-items-center gap-3 px-6 py-14 text-center">
-        <Hexagon size={28} aria-hidden="true" className="fx-muted" />
-        <p className="text-[15px] font-semibold">{module} module — coming soon</p>
+        <Clock size={24} strokeWidth={1.6} aria-hidden="true" className="fx-muted" />
+        <p className="text-[15px] font-semibold">{module} is coming soon</p>
         <p className="max-w-85 text-[13px] fx-muted">{message ?? "We're wiring this up next."}</p>
       </div>
     </Card>

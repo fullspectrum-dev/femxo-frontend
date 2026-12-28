@@ -11,7 +11,7 @@ export function FormAlert({ tone = "error", children }: { tone?: "error" | "succ
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "flex gap-3 rounded-xl border px-4 py-3 text-sm leading-relaxed",
+        "flex gap-3 rounded-lg border px-4 py-3 text-sm leading-relaxed",
         tone === "error"
           ? "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300"
           : "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
@@ -35,7 +35,7 @@ export function SubmitButton({
   children: ReactNode;
 }) {
   return (
-    <button type="submit" className="btn-gold w-full disabled:translate-y-0 disabled:opacity-60" disabled={pending || disabled}>
+    <button type="submit" className="btn-gold w-full disabled:opacity-60" disabled={pending || disabled}>
       {pending ? (
         <>
           <Loader2 size={17} aria-hidden="true" className="animate-spin" />

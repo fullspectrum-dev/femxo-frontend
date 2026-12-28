@@ -6,10 +6,11 @@ import { Button, ErrorState, LoadingSkeleton, PageHeader, useToast } from "@/com
 import { idempotencyKey } from "@/features/auth/services/staff-api";
 import { formatDateTime, formatINR } from "@/lib/format";
 import { userNames } from "@/features/admin/services/lookups";
-import { EarningsCard, Status } from "@/features/delivery/DeliveryPanel";
+import { EarningsCard, Status, failReason } from "@/features/delivery/DeliveryPanel";
 import { errorCode, errorMessage, istToday } from "@/features/delivery/delivery.service";
 import type { DeliveryRoute, Earnings } from "@/features/delivery/delivery.service";
 import s from "@/features/delivery/delivery.module.css";
+import { words } from "@/features/panel/kit";
 import { dispatchApi } from "./dispatch.service";
 import type { CodTask, NewStop, OpenOrder, ReconRun, ReturnRequest } from "./dispatch.service";
 
@@ -80,18 +81,22 @@ function usePeople() {
   return people;
 }
 
+const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 const who = (people: Map<string, string>, id: string) => people.get(id) ?? `#${id.slice(-6)}`;
 
 function PartnerSelect({ people, value, onChange }: { people: Map<string, string>; value: string; onChange: (id: string) => void }) {
   return (
-    <select className={s.input} required value={value} onChange={(e) => onChange(e.target.value)} aria-label="Delivery Partner">
-      <option value="">Choose a Delivery Partner…</option>
-      {[...people].map(([id, name]) => (
-        <option key={id} value={id}>
-          {name}
-        </option>
-      ))}
-    </select>
+    <label className={s.label}>
+      Delivery Partner
+      <select className={s.input} required value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">Choose a Delivery Partner…</option>
+        {[...people].map(([id, name]) => (
+          <option key={id} value={id}>
+            {name}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 
@@ -163,7 +168,7 @@ function Routes() {
                         <th>#</th>
                         <th>Recipient</th>
                         <th>Status</th>
-                        <th>Cash</th>
+                        <th className={s.num}>Cash</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -176,9 +181,9 @@ function Routes() {
                           </td>
                           <td>
                             <Status value={stop.status} />
-                            {stop.failedReason && <div className={s.muted}>{stop.failedReason}</div>}
+                            {stop.failedReason && <div className={s.muted}>{failReason(stop.failedReason)}</div>}
                           </td>
-                          <td>{stop.cashPaise ? formatINR(stop.cashPaise) : "—"}</td>
+                          <td className={s.num}>{stop.cashPaise ? formatINR(stop.cashPaise) : "—"}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -336,8 +341,14 @@ function PartnerEarnings() {
       <PageHeader title="Partner earnings" description="A Delivery Partner's stops, cash and earnings over up to 31 days." />
       <PartnerSelect people={people} value={agent} onChange={setAgent} />
       <div className={s.actions}>
-        <input className={s.input} type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="From" />
-        <input className={s.input} type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-label="To" />
+        <label className={s.label}>
+          From
+          <input className={s.input} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+        </label>
+        <label className={s.label}>
+          To
+          <input className={s.input} type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        </label>
       </div>
       <Button disabled={!agent || busy || !from || !to} onClick={() => void look()}>
         {busy ? "Loading…" : "Show earnings"}
@@ -393,10 +404,22 @@ function CashHandovers() {
         }}
       >
         <PartnerSelect people={people} value={agent} onChange={setAgent} />
-        <input className={s.input} type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Day of the cash" />
-        <input className={s.input} inputMode="decimal" placeholder="Amount in ₹ (negative to correct)" value={amount} onChange={(e) => setAmount(e.target.value)} />
-        <input className={s.input} placeholder="Reference (receipt / slip no.)" maxLength={100} value={reference} onChange={(e) => setReference(e.target.value)} />
-        <input className={s.input} placeholder={negative ? "Reason for the correction (required)" : "Note (optional)"} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
+        <label className={s.label}>
+          Day of the cash
+          <input className={s.input} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        </label>
+        <label className={s.label}>
+          Amount in ₹ (negative to correct)
+          <input className={s.input} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+        </label>
+        <label className={s.label}>
+          Reference (receipt or slip number)
+          <input className={s.input} maxLength={100} value={reference} onChange={(e) => setReference(e.target.value)} />
+        </label>
+        <label className={s.label}>
+          {negative ? "Reason for the correction (required)" : "Note (optional)"}
+          <input className={s.input} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
+        </label>
         <Button type="submit" size="lg" disabled={busy || !valid}>
           {busy ? "Saving…" : "Record hand-over"}
         </Button>
@@ -427,7 +450,7 @@ function Reconciliation() {
     setRunning(true);
     try {
       const out = await dispatchApi.runReconciliation(date);
-      toast(out.findingCount ? `${out.findingCount} finding(s) to look at` : "Everything matches");
+      toast(out.findingCount ? `${plural(out.findingCount, "finding")} to look at` : "Everything matches");
       await state.reload();
     } catch (err) {
       toast(errorMessage(err), "error");
@@ -457,7 +480,7 @@ function Reconciliation() {
               <div className={s.between}>
                 <span className={s.muted}>{latest.ranAt ? `Ran ${formatDateTime(latest.ranAt)}` : ""}</span>
                 <span>
-                  {latest.findingCount} finding(s) · variance {formatINR(latest.cashVariancePaise)}
+                  {plural(latest.findingCount, "finding")} · variance {formatINR(latest.cashVariancePaise)}
                 </span>
               </div>
               <div className={s.scroll}>
@@ -465,11 +488,11 @@ function Reconciliation() {
                   <thead>
                     <tr>
                       <th>Partner</th>
-                      <th>Delivered</th>
-                      <th>Collected</th>
-                      <th>On stops</th>
-                      <th>Handed over</th>
-                      <th>Variance</th>
+                      <th className={s.num}>Delivered</th>
+                      <th className={s.num}>Collected</th>
+                      <th className={s.num}>On stops</th>
+                      <th className={s.num}>Handed over</th>
+                      <th className={s.num}>Variance</th>
                       <th>Findings</th>
                     </tr>
                   </thead>
@@ -477,12 +500,12 @@ function Reconciliation() {
                     {latest.agents.map((row) => (
                       <tr key={row.agentUserId}>
                         <td>{who(people, row.agentUserId)}</td>
-                        <td>{row.deliveredStops}</td>
-                        <td>{formatINR(row.collectedCashPaise)}</td>
-                        <td>{formatINR(row.stopCashPaise)}</td>
-                        <td>{formatINR(row.handedOverPaise)}</td>
-                        <td>{formatINR(row.cashVariancePaise)}</td>
-                        <td>{row.findings.length ? row.findings.map((f) => FINDINGS[f] ?? f).join(", ") : "OK"}</td>
+                        <td className={s.num}>{row.deliveredStops}</td>
+                        <td className={s.num}>{formatINR(row.collectedCashPaise)}</td>
+                        <td className={s.num}>{formatINR(row.stopCashPaise)}</td>
+                        <td className={s.num}>{formatINR(row.handedOverPaise)}</td>
+                        <td className={s.num}>{formatINR(row.cashVariancePaise)}</td>
+                        <td>{row.findings.length ? row.findings.map((f) => FINDINGS[f] ?? words(f)).join(", ") : "OK"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -532,7 +555,7 @@ function PagedList<T>({ title, description, statuses, fetchPage, row }: { title:
         <option value="">All statuses</option>
         {statuses.map((v) => (
           <option key={v} value={v}>
-            {v.replace(/_/g, " ")}
+            {words(v)}
           </option>
         ))}
       </select>
@@ -580,7 +603,7 @@ function CodTasks() {
             <Status value={task.status} />
           </div>
           <span className={s.muted}>
-            Escalation {task.escalationLevel} · {task.attempts.length} attempt(s)
+            Escalation {task.escalationLevel} · {plural(task.attempts.length, "attempt")}
             {task.nextActionAt ? ` · next ${formatDateTime(task.nextActionAt)}` : ""}
           </span>
         </div>
@@ -600,7 +623,7 @@ function Returns() {
         <div key={r.id} className={s.card}>
           <div className={s.between}>
             <span className={s.title}>
-              {r.quantity} unit(s) · #{r.orderId.slice(-6).toUpperCase()}
+              {plural(r.quantity, "unit")} · #{r.orderId.slice(-6).toUpperCase()}
             </span>
             <Status value={r.status} />
           </div>

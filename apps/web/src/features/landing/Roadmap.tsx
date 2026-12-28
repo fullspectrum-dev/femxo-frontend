@@ -1,9 +1,5 @@
-"use client";
-
 import { Container } from "@/components/shared/Container";
 import { SectionHeading } from "@/components/shared/SectionHeading";
-import { StepTrack, useStepCycle } from "@/components/shared/StepFlow";
-import { cn } from "@/lib/utils";
 
 const PHASES = [
   { title: "Prepare", description: "Finalise product scope, processes, partner model and pilot needs" },
@@ -13,59 +9,31 @@ const PHASES = [
 ] as const;
 
 export function Roadmap() {
-  const { ref, target, reached, instant } = useStepCycle<HTMLOListElement>(PHASES.length);
-
   return (
     <section id="roadmap" className="section-padding scroll-mt-16">
       <Container>
         <SectionHeading
           eyebrow="Execution roadmap"
           title="A phased plan to validate, launch and scale"
-          subtitle="We grow district by district through local partners - only where demand is proven."
+          subtitle="We grow district by district through local partners, only where demand is proven."
         />
 
-        <ol ref={ref} className="relative mt-12 grid gap-4 md:grid-cols-4">
-          {/* From the centre of the first marker (22px in) to the centre of the
-              last one: four columns with 16px gaps put it 25% - 34px from the right. */}
-          <StepTrack
-            count={PHASES.length}
-            target={target}
-            reached={reached}
-            instant={instant}
-            className="left-[22px] right-[calc(25%-34px)] top-[21px] hidden md:block"
-          />
-          {PHASES.map((phase, i) => {
-            const isLit = i <= reached;
-            const isCurrent = i === reached;
-            return (
-              <li key={phase.title} className="relative">
-                <span
-                  className={cn(
-                    "relative z-10 flex size-11 items-center justify-center rounded-full font-display text-sm font-bold transition-all duration-500",
-                    isCurrent
-                      ? "scale-110 bg-gold-400 text-ink shadow-[0_8px_24px_-6px_rgba(255,198,92,0.7)]"
-                      : isLit
-                        ? "border border-gold-400 bg-card text-gold"
-                        : "border border-border bg-card text-muted-foreground"
-                  )}
-                >
-                  0{i + 1}
-                </span>
-                <div
-                  className={cn(
-                    "card-raised mt-4 h-[calc(100%-3.75rem)] rounded-2xl p-5 transition-[border-color,transform] duration-500",
-                    isCurrent && "-translate-y-1 border-gold-400/70"
-                  )}
-                >
-                  <h3 className="font-display text-lg font-bold text-foreground">{phase.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{phase.description}</p>
-                </div>
-              </li>
-            );
-          })}
+        {/* One line with a marker per phase: across on wide screens, down the side on phones. */}
+        <ol className="mt-12 grid border-l border-border md:grid-cols-4 md:gap-8 md:border-l-0 md:border-t">
+          {PHASES.map((phase, i) => (
+            <li key={phase.title} className="relative pb-8 pl-6 last:pb-0 md:pb-0 md:pl-0 md:pt-6">
+              <span
+                aria-hidden="true"
+                className="absolute -left-[5px] top-1.5 size-[9px] rounded-full bg-primary md:-top-[5px] md:left-0"
+              />
+              <p className="text-sm text-muted-foreground">Phase {i + 1}</p>
+              <h3 className="mt-1 font-display text-lg font-semibold text-foreground">{phase.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{phase.description}</p>
+            </li>
+          ))}
         </ol>
 
-        <p className="mt-8 text-sm font-semibold text-gold">
+        <p className="mt-10 text-sm text-muted-foreground">
           The target of 1,00,000 businesses is a long-term ambition, not a claim of current customers.
         </p>
       </Container>

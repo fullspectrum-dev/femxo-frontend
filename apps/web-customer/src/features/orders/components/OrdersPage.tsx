@@ -134,8 +134,8 @@ function OrderList({ filter, api }: { filter: OrderFilterKey; api?: OrdersApi })
 export function OrdersPage({ api }: { api?: OrdersApi }) {
   const [filter, setFilter] = useState<OrderFilterKey>("all");
   return (
-    <section className="mx-auto w-full max-w-3xl px-4 py-6">
-      <h1 className="mb-4 font-display text-2xl font-bold md:text-3xl">Your orders</h1>
+    <section className="mx-auto w-full max-w-7xl px-4 py-6 [&>*]:max-w-3xl">
+      <h1 className="mb-4 font-display text-2xl font-semibold md:text-3xl">Your orders</h1>
       <RequireCustomer>
         <Tabs
           label="Filter orders"

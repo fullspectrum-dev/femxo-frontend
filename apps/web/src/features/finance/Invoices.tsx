@@ -6,7 +6,7 @@ import type { BadgeTone } from "@/components/admin-ui";
 import { idempotencyKey } from "@/features/auth/services/staff-api";
 import { financeApi } from "./finance.api";
 import type { BillingDoc, CreditReason, DebitReason } from "./finance.api";
-import { dateTime, errorText, money, SimpleTable, toPaise, useAsync, useCan, usePaged } from "@/features/panel/kit";
+import { dateTime, errorText, money, SimpleTable, toPaise, useAsync, useCan, usePaged, words } from "@/features/panel/kit";
 
 const EINV: Record<BillingDoc["einvoice"]["status"], [string, BadgeTone]> = {
   not_applicable: ["Not required", "neutral"],
@@ -39,7 +39,7 @@ export function InvoicesScreen() {
           onRow={(d) => setOpen(d.id)}
           empty={list.loading ? "Loading…" : "No invoices."}
           cols={[
-            { header: "Invoice", cell: (d) => <><div className="font-medium">{d.number}</div><div className="text-[12px] fx-muted">{d.orderNumber}</div></> },
+            { header: "Invoice", cell: (d) => <><div className="whitespace-nowrap font-medium">{d.number}</div><div className="text-[12px] fx-muted">{d.orderNumber}</div></> },
             { header: "Buyer", hideOnMobile: true, cell: (d) => d.buyer.name },
             { header: "Issued", hideOnMobile: true, cell: (d) => dateTime(d.issuedAt) },
             { header: "Total", align: "right", cell: (d) => money(d.totals.totalPaise) },
@@ -185,7 +185,7 @@ function NoteForm({ invoice, kind, onDone, onCancel }: { invoice: BillingDoc; ki
         {({ inputId }) => (
           <SelectInput id={inputId} value={reason} onChange={(e) => setReason(e.target.value)}>
             {(kind === "credit" ? ["return", "cancellation", "price_reduction", "other"] : ["additional_charge", "price_reduction", "other"]).map((r) => (
-              <option key={r} value={r}>{r.replace(/_/g, " ")}</option>
+              <option key={r} value={r}>{words(r)}</option>
             ))}
           </SelectInput>
         )}

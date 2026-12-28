@@ -40,8 +40,8 @@ export function CardAction({ variantId, itemName, variant = "block", className }
         disabled={busy}
         aria-label={`Add ${itemName} to cart`}
         className={cn(
-          "h-11 cursor-pointer touch-manipulation rounded-control border-[1.5px] border-primary bg-surface font-display text-sm font-bold uppercase tracking-wide text-primary transition-[background-color,color,transform] duration-150 hover:bg-primary hover:text-on-primary active:scale-95 disabled:opacity-60 motion-reduce:transition-none",
-          pill ? "min-w-[4.75rem] px-4 shadow-raised" : "w-full",
+          "h-11 cursor-pointer touch-manipulation rounded-control border border-primary bg-surface font-display text-sm font-semibold text-primary transition-[background-color,color,transform] duration-150 hover:bg-primary hover:text-on-primary active:scale-95 disabled:opacity-60 motion-reduce:transition-none",
+          pill ? "min-w-[4.75rem] px-4" : "w-full",
           ring,
           className,
         )}
@@ -58,7 +58,7 @@ export function CardAction({ variantId, itemName, variant = "block", className }
     <div
       role="group"
       aria-label={`${itemName} quantity`}
-      className={cn("flex h-11 items-center justify-between overflow-hidden rounded-control bg-primary motion-safe:animate-pop", pill ? "min-w-[6.5rem] shadow-raised" : "w-full", className)}
+      className={cn("flex h-11 items-center justify-between overflow-hidden rounded-control bg-primary motion-safe:animate-pop", pill ? "min-w-[6.5rem]" : "w-full", className)}
     >
       <button
         type="button"

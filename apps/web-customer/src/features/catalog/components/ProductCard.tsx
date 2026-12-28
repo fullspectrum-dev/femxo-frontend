@@ -23,7 +23,7 @@ export function ProductCard({ product, priority = false, quickAdd = true }: { pr
   return (
     <article className="group relative flex h-full flex-col rounded-card border border-line bg-surface p-2 transition-colors duration-150 motion-reduce:transition-none md:hover:border-primary">
       <div className="relative">
-        <div className="relative aspect-square overflow-hidden rounded-[12px] bg-surface-sunken">
+        <div className="relative aspect-square overflow-hidden rounded-control bg-surface-sunken">
           {/* The name below says what this is, so the picture is decorative. */}
           <Image
             src={product.image}
@@ -35,17 +35,17 @@ export function ProductCard({ product, priority = false, quickAdd = true }: { pr
             className={cn(
               // Drawn pack art sits inside the frame, clear of the ADD pill; photos fill it.
               art ? "object-contain p-1.5 pb-8" : "object-cover",
-              product.inStock ? "transition-transform duration-300 motion-reduce:transition-none md:group-hover:scale-[1.03]" : "opacity-50 grayscale",
+              product.inStock ? undefined : "opacity-50 grayscale",
             )}
           />
           {!product.inStock ? (
-            <span className="absolute inset-x-0 bottom-0 bg-ink/75 py-1.5 text-center font-display text-xs font-semibold text-white">Out of stock</span>
+            <span className="absolute inset-x-0 bottom-0 bg-black/75 py-1.5 text-center font-display text-xs font-semibold text-white">Out of stock</span>
           ) : null}
         </div>
 
-        {/* Ribbon flag, the shape shoppers already read as "saving". */}
+        {/* The saving, on the picture's corner. */}
         {off > 0 && product.inStock ? (
-          <span className="absolute left-0 top-2 rounded-r-full bg-success py-1 pl-2 pr-3 font-display text-[11px] font-bold uppercase leading-none tracking-wide text-white">{off}% off</span>
+          <span className="absolute left-1.5 top-1.5 rounded bg-success px-1.5 py-1 font-display text-[11px] font-semibold leading-none text-white dark:text-on-primary">{off}% off</span>
         ) : null}
         <WishlistButton product={product} className="absolute right-1.5 top-1.5 z-10" />
 
@@ -57,7 +57,7 @@ export function ProductCard({ product, priority = false, quickAdd = true }: { pr
               <Link
                 href={`/p/${product.slug}`}
                 aria-label={`Choose a size of ${product.name}`}
-                className={`grid h-11 min-w-[4.75rem] place-items-center rounded-control border-[1.5px] border-primary bg-surface px-4 font-display text-sm font-bold uppercase tracking-wide text-primary shadow-raised transition-colors duration-150 hover:bg-primary hover:text-on-primary ${ring}`}
+                className={`grid h-11 min-w-[4.75rem] place-items-center rounded-control border border-primary bg-surface px-4 font-display text-sm font-semibold text-primary transition-colors duration-150 hover:bg-primary hover:text-on-primary ${ring}`}
               >
                 Add
               </Link>

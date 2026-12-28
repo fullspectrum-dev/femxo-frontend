@@ -99,7 +99,7 @@ export function BannerRow({ banners }: { banners: readonly Banner[] }) {
                 aria-label={t("banners.goTo", { n: index + 1 })}
                 aria-current={index === active}
                 onClick={() => goTo(index)}
-                className={`h-1.5 rounded-full transition-all ${index === active ? "w-5 bg-primary" : "w-1.5 bg-line-input"}`}
+                className={`h-1.5 rounded-full transition-colors ${index === active ? "w-5 bg-primary" : "w-1.5 bg-line-input"}`}
               />
             ))}
           </div>

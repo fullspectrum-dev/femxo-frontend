@@ -61,8 +61,8 @@
   --font-display: var(--font-rubik), "Rubik", system-ui, sans-serif;
 
   /* Shape */
-  --radius-card: 16px;
-  --radius-control: 12px;
+  --radius-card: 12px;
+  --radius-control: 8px;
 
   /* Depth: flat by default. Only floating layers get a shadow. */
   --shadow-card: 0 1px 2px rgb(20 16 28 / 0.04);

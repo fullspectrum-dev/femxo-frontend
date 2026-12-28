@@ -83,7 +83,7 @@ export function RolePermissions({ row, onChanged }: { row: RecordRow; onChanged:
           <div className="grid max-h-[360px] gap-3 overflow-y-auto">
             {groups.map(([group, list]) => (
               <div key={group} className="grid gap-1.5">
-                <p className="text-[12px] font-semibold uppercase tracking-wide fx-muted">{group.replace(/_/g, " ")}</p>
+                <p className="text-[12px] font-semibold capitalize fx-muted">{group.replace(/_/g, " ")}</p>
                 {list.map((p) => (
                   <Checkbox key={p.name} checked={picked.includes(p.name)} onChange={(on) => setPicked((l) => (on ? [...l, p.name] : l.filter((n) => n !== p.name)))}>
                     <span className="font-mono text-[12px]">{p.name}</span> <span className="text-[12px] fx-muted">— {p.description}</span>

@@ -6,7 +6,7 @@ const DATE = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", 
 /** The member's card: who, which plan, since when and until when. */
 export function MembershipCard({ subscription, name }: { subscription: NonNullable<PrimeMembership["subscription"]>; name: string }) {
   return (
-    <section aria-label="Your Prime membership" className="overflow-hidden rounded-card bg-linear-to-br from-primary-deep via-brand to-brand-hover p-5 text-white">
+    <section aria-label="Your Prime membership" className="overflow-hidden rounded-card bg-primary-deep p-5 text-white">
       <div className="grid gap-3">
         <p className="inline-flex items-center gap-2 font-display text-lg font-bold">
           <Crown size={22} className="text-gold" aria-hidden="true" />
@@ -14,7 +14,7 @@ export function MembershipCard({ subscription, name }: { subscription: NonNullab
         </p>
         {name ? (
           <div>
-            <p className="text-xs uppercase tracking-wide text-white/80">Member</p>
+            <p className="text-xs text-white/80">Member</p>
             <p className="text-xl font-bold">{name}</p>
           </div>
         ) : null}

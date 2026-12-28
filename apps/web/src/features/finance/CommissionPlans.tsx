@@ -5,7 +5,7 @@ import { Badge, Button, Card, Dialog, Drawer, ErrorState, FormField, PageHeader,
 import type { BadgeTone } from "@/components/admin-ui";
 import { financeApi } from "./finance.api";
 import type { PlanVersion, VersionFields } from "./finance.api";
-import { dateTime, errorText, SimpleTable, useAsync, useCan, usePaged } from "@/features/panel/kit";
+import { dateTime, errorText, SimpleTable, useAsync, useCan, usePaged, words } from "@/features/panel/kit";
 
 const TONE: Record<PlanVersion["status"], BadgeTone> = { draft: "neutral", validated: "info", published: "success" };
 const pct = (bp: number | null) => (bp === null ? "—" : `${bp / 100}%`);
@@ -200,7 +200,7 @@ function PlanDetail({ id }: { id: string }) {
             <strong>Version {v.version}</strong>
             <span className="flex gap-1">
               {v.effective ? <Badge tone="gold">In force</Badge> : null}
-              <Badge tone={TONE[v.status]}>{v.status}</Badge>
+              <Badge tone={TONE[v.status]}>{words(v.status)}</Badge>
             </span>
           </div>
           <div>{rates(v)} · priority {v.priority}</div>

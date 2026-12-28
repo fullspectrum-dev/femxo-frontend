@@ -6,7 +6,7 @@ import { ChevronDown, LogIn, ShoppingBag, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const TRIGGER =
-  "inline-flex h-10 items-center justify-center gap-1.5 rounded-xl text-sm font-semibold text-foreground transition-colors hover:bg-secondary/70 max-[479px]:size-10 min-[480px]:px-3 sm:px-3.5";
+  "inline-flex h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold text-foreground transition-colors hover:bg-secondary/70 max-[479px]:size-10 min-[480px]:px-3 sm:px-3.5";
 
 /**
  * "Sign in" for screens too narrow to show both ways in as separate links: one
@@ -71,11 +71,11 @@ export function SignInMenu({ customerUrl, className }: { customerUrl: string | n
       {open ? (
         <div
           id={menuId}
-          className="absolute right-0 top-full z-50 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-border/60 bg-background p-1.5 text-foreground shadow-xl"
+          className="absolute right-0 top-full z-50 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-card p-1.5 text-foreground shadow-lg"
         >
           {/* The storefront is its own site, so this is a plain link, not a client-side navigation. */}
           <a href={customerUrl} className={item} onClick={() => setOpen(false)}>
-            <ShoppingBag size={18} aria-hidden="true" className="shrink-0 text-gold" />
+            <ShoppingBag size={18} aria-hidden="true" className="shrink-0 text-muted-foreground" />
             <span className="grid min-w-0">
               <span className="font-semibold">Customer sign in</span>
               <span className="text-xs text-muted-foreground">Shop, track orders, Prime</span>

@@ -30,7 +30,7 @@ export function CouponStrip({ title, coupons }: { title?: string; coupons: reado
   };
   return (
     <section aria-label={title ?? t("campaign.coupon.title")} className="mx-auto w-full max-w-7xl px-4 pt-6">
-      <h2 className="mb-3 font-display text-xl font-bold tracking-tight md:text-2xl">{title ?? t("campaign.coupon.title")}</h2>
+      <h2 className="mb-3 font-display text-xl font-semibold tracking-tight md:text-2xl">{title ?? t("campaign.coupon.title")}</h2>
       <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden">
         {coupons.map((c) => (
           <li key={c.id} className="w-64 flex-none snap-start md:w-auto">

@@ -354,8 +354,8 @@ function ViewPanel({
             ? {
                 summary:
                   page.total === null
-                    ? `Showing ${from}–${from + page.items.length - 1} · Cursor-based pagination`
-                    : `Showing ${from}–${from + page.items.length - 1} of ${page.total} · Cursor-based pagination`,
+                    ? `Showing ${from}–${from + page.items.length - 1}`
+                    : `Showing ${from}–${from + page.items.length - 1} of ${page.total}`,
                 hasPrevious: cursors.length > 1,
                 hasNext: page.nextCursor !== null,
                 onPrevious: () => setCursors((stack) => stack.slice(0, -1)),

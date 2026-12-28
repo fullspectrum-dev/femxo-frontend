@@ -58,7 +58,7 @@ export function SellPrimeScreen() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[640px] flex-col gap-4">
+    <div className="flex w-full max-w-[640px] flex-col gap-4">
       <PageHeader title="Sell Prime" />
       {done ? <Card><p className="text-[14px]">{done}</p></Card> : null}
       <Card>

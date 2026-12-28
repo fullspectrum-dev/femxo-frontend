@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Badge, Button, Card, Drawer, ErrorState, PageHeader, SelectInput, StatCard, TextInput } from "@/components/admin-ui";
 import { financeApi } from "./finance.api";
 import type { OwnerType, Wallet } from "./finance.api";
-import { dateTime, errorText, money, SimpleTable, useAsync, usePaged } from "@/features/panel/kit";
+import { dateTime, errorText, money, SimpleTable, useAsync, usePaged, words } from "@/features/panel/kit";
 
 /** Wallets inside the user's territories, and the ledger of one: every movement, per bucket, with the balance after it. */
 export function LedgerScreen() {
@@ -39,7 +39,7 @@ export function LedgerScreen() {
           onRow={setOpen}
           empty={list.loading ? "Loading…" : "No wallets."}
           cols={[
-            { header: "Owner", cell: (w) => <span className="font-medium">{w.ownerId}</span> },
+            { header: "Owner", cell: (w) => <span className="whitespace-nowrap font-medium">{w.ownerId}</span> },
             { header: "Type", cell: (w) => (w.ownerType === "dealer" ? "Dealer" : "Sub-Dealer") },
             { header: "", align: "right", cell: () => <span className="fx-muted">Ledger ›</span> },
           ]}
@@ -71,7 +71,7 @@ function WalletLedger({ wallet }: { wallet: Wallet }) {
         empty={rows.loading ? "Loading…" : "No movements yet."}
         cols={[
           { header: "When", cell: (r) => <><div>{dateTime(r.at)}</div><div className="text-[12px] fx-muted">{r.reference ?? r.reason ?? ""}</div></> },
-          { header: "Type", cell: (r) => <><div>{r.type.replace(/_/g, " ")}</div><Badge plain tone="neutral">{r.bucket}</Badge>{r.reversesMovementId ? <div className="text-[12px] fx-muted">reversal</div> : null}</> },
+          { header: "Type", cell: (r) => <><div>{words(r.type)}</div><Badge plain tone="neutral">{words(r.bucket)}</Badge>{r.reversesMovementId ? <div className="text-[12px] fx-muted">reversal</div> : null}</> },
           { header: "Amount", align: "right", cell: (r) => <span className={r.amount < 0 ? "text-[color:var(--fx-error,#b42318)]" : ""}>{money(r.amount)}</span> },
           { header: "Balance", align: "right", cell: (r) => money(r.balanceAfter) },
         ]}

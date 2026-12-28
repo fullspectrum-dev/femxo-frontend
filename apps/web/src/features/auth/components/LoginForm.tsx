@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Mail, UserPlus } from "lucide-react";
+import { Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -114,11 +114,10 @@ export function LoginForm() {
         </SubmitButton>
       </form>
 
-      <div className="flex gap-3 rounded-2xl border border-border bg-secondary/40 p-4">
-        <UserPlus size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-highlight" />
+      <div className="border-t border-border pt-5">
         <p className="text-sm leading-relaxed text-muted-foreground">
           <span className="font-semibold text-foreground">New to Femxo?</span> Accounts are created by your
-          admin or dealer - there&rsquo;s no public sign-up.{" "}
+          admin or dealer; there&rsquo;s no public sign-up.{" "}
           <Link href="/#contact" className="font-semibold text-highlight hover:underline">
             Become a partner
           </Link>
